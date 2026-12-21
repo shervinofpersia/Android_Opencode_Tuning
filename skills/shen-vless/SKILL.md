@@ -37,10 +37,16 @@ Then it runs `deploy.py`, which:
 
 The user only needs to copy a config into `v2rayNG` / `sing-box` / `Clash` and connect.
 
-## 1. Collect the token (the only input)
+## 1. Token (auto-detected — ask only if missing)
 
-Ask the user for their Cloudflare API token. Do **not** ask for a password.
-If they don't have a token yet, point them to:
+**Do not ask for the token if one is already stored.** `deploy.py` auto-detects it in this order:
+
+1. `--token` argument
+2. env `CF_API_TOKEN` or `CLOUDFLARE_API_TOKEN`
+3. `~/.shen-vless/token`
+4. `~/.config/terminux/config.json` → `cloudflareToken` / `cloudflare_token`
+
+On success it saves the token to `~/.shen-vless/token` (chmod 600) so later runs need no input. Only if **none** is found, ask the user for their Cloudflare API token (never a password), and point them to:
 
 - Create token: https://dash.cloudflare.com/profile/api-tokens
 - Simplest: use the **Edit Cloudflare Workers** template.
@@ -50,6 +56,8 @@ Minimum custom permissions if they build it by hand:
 - `Account` → `Workers Scripts` → `Edit`
 - `Account` → `Account Settings` → `Read` (used to list accounts; can be skipped if the user also gives the Account ID)
 
+Note: account-owned tokens (`cfa…`) are verified through `/accounts/{id}/tokens/verify`; `deploy.py` handles that automatically.
+
 ## 2. Run the deployer
 
 `deploy.py` and `worker.js` sit in the **same folder as this SKILL.md** — usually
@@ -57,7 +65,8 @@ Minimum custom permissions if they build it by hand:
 or `~/shen-vless/` if installed from the kit). Run it from that folder:
 
 ```bash
-python3 <this-skill-folder>/deploy.py --token "<CF_API_TOKEN>"
+python3 <this-skill-folder>/deploy.py          # token auto-detected
+python3 <this-skill-folder>/deploy.py --token "<CF_API_TOKEN>"   # or pass one
 ```
 
 Options:

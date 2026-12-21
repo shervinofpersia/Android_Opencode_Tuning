@@ -83,7 +83,7 @@ def resolve(host):
 def probe_ws(ip, port, host, path, timeout=4.0):
     t0 = time.time()
     out = {"ip": ip, "port": port, "ok": False, "status": None,
-           "error": None, "ms": None}
+           "blocked": False, "error": None, "ms": None}
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
@@ -106,10 +106,15 @@ def probe_ws(ip, port, host, path, timeout=4.0):
             "Sec-WebSocket-Version: 13\r\n\r\n"
         )
         tls.sendall(req.encode())
-        data = tls.recv(256)
+        data = tls.recv(4096)
         line = data.split(b"\r\n", 1)[0].decode("latin1", "replace")
         out["status"] = line
         out["ok"] = " 101" in line
+        if not out["ok"] and (
+            b"Website Access Blocked" in data or b"Terms of Service" in data
+        ):
+            out["blocked"] = True
+            out["status"] = line + " (Cloudflare block page: ToS)"
     except Exception as e:
         out["error"] = f"{type(e).__name__}: {str(e)[:100]}"
     finally:
@@ -220,6 +225,7 @@ def choose_plan(state, timeout=4.0):
         "results": sorted(results, key=lambda r: (not r["ok"], r["ms"] or 1e9)),
         "direct_ok": direct_ok,
         "open_ports_on_best": port_map,
+        "blocked_by_cloudflare": any(r.get("blocked") for r in results),
     }
     return {"ok": bool(configs), "configs": configs, "diagnosis": diagnosis}
 
@@ -258,6 +264,11 @@ def render(res):
         lines.append("No working path to the worker right now.")
         if not d["baseline_tcp"].get("ok"):
             lines.append("  -> even the TCP baseline failed; check this network/connection.")
+        elif d.get("blocked_by_cloudflare"):
+            lines.append("  -> Cloudflare itself is blocking this workers.dev subdomain")
+            lines.append("     (\"Website Access Blocked / Terms of Service violations\").")
+            lines.append("     A clean IP or different port will not fix it.")
+            lines.append("     Use a custom domain on Cloudflare, or a different Cloudflare account.")
         elif not d["dns"]["ok"] or not d["dns_looks_clean"]:
             lines.append("  -> DNS for the worker host looks blocked/polluted.")
             lines.append("     Try the clean-IP configs later, or use a custom domain.")

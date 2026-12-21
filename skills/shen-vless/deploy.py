@@ -2,10 +2,11 @@
 """SHΞN™ VLESS Worker — one-token deployer.
 
 Deploys worker.js to the user's own Cloudflare account and prints ready VLESS
-configs. Needs only a Cloudflare API token (Workers Scripts:Edit).
+configs. Finds the Cloudflare API token automatically (env, ~/.shen-vless/token,
+~/.config/terminux/config.json); pass --token only if none is stored.
 
 Usage:
-    python3 deploy.py --token <CF_API_TOKEN> [--account <ACCOUNT_ID>]
+    python3 deploy.py [--token <CF_API_TOKEN>] [--account <ACCOUNT_ID>]
                       [--name shen] [--save configs.txt] [--json]
 """
 
@@ -185,10 +186,57 @@ def build_configs(uid, ws_token, host):
     return configs
 
 
+def discover_token(explicit):
+    """Find a Cloudflare API token without asking the user.
+
+    Order: --token, env, ~/.shen-vless/token, ~/.config/terminux/config.json.
+    Returns (token, source) or (None, None).
+    """
+    if explicit and explicit.strip():
+        return explicit.strip(), "--token"
+    for env in ("CF_API_TOKEN", "CLOUDFLARE_API_TOKEN"):
+        v = os.environ.get(env)
+        if v and v.strip():
+            return v.strip(), "env:" + env
+    tf = SHEN_HOME / "token"
+    try:
+        if tf.exists():
+            t = tf.read_text(encoding="utf-8").strip()
+            if t:
+                return t, str(tf)
+    except OSError:
+        pass
+    cfg = pathlib.Path.home() / ".config/terminux/config.json"
+    try:
+        d = json.loads(cfg.read_text(encoding="utf-8"))
+        for k in ("cloudflareToken", "cloudflare_token"):
+            v = d.get(k)
+            if isinstance(v, str) and v.strip():
+                return v.strip(), f"{cfg}:{k}"
+    except Exception:
+        pass
+    return None, None
+
+
+def verify_token(token, account):
+    """Return the token status, handling both account-owned and user tokens."""
+    if account:
+        try:
+            v = api(token, "GET", f"/accounts/{account}/tokens/verify")
+            return (v.get("result") or {}).get("status")
+        except RuntimeError:
+            pass
+    try:
+        v = api(token, "GET", "/user/tokens/verify")
+        return (v.get("result") or {}).get("status")
+    except RuntimeError:
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(description="Deploy SHEN VLESS Worker")
-    ap.add_argument("--token", default=os.environ.get("CF_API_TOKEN"),
-                    help="Cloudflare API token (or env CF_API_TOKEN)")
+    ap.add_argument("--token", default=None,
+                    help="Cloudflare API token (auto-detected if omitted)")
     ap.add_argument("--account", default=os.environ.get("CF_ACCOUNT_ID"),
                     help="Cloudflare account id (auto-detected if omitted)")
     ap.add_argument("--name", default="shen", help="Worker script name")
@@ -197,20 +245,32 @@ def main():
     ap.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     args = ap.parse_args()
 
-    if not args.token:
-        ap.error("no token given; pass --token or set CF_API_TOKEN")
+    token, source = discover_token(args.token)
+    if not token:
+        ap.error(
+            "no Cloudflare token found. Pass --token, set CF_API_TOKEN, "
+            "or save it in ~/.shen-vless/token"
+        )
 
-    # 1) verify token
+    account = get_account(token, args.account)
+    status = verify_token(token, account)
+    if status is None:
+        raise SystemExit("Token check failed: token is invalid for this account/user.")
+    if status != "active":
+        raise SystemExit(f"token status is {status!r}, expected 'active'")
+
+    # Remember the token so the next run does not need to ask again.
     try:
-        v = api(args.token, "GET", "/user/tokens/verify")
-        status = (v.get("result") or {}).get("status")
-        if status and status != "active":
-            raise RuntimeError(f"token status is {status!r}, expected 'active'")
-    except RuntimeError as e:
-        raise SystemExit(f"Token check failed: {e}")
+        SHEN_HOME.mkdir(parents=True, exist_ok=True)
+        tf = SHEN_HOME / "token"
+        tf.write_text(token + "\n", encoding="utf-8")
+        os.chmod(tf, 0o600)
+    except OSError:
+        pass
+    if not args.json:
+        print(f"token: ok ({source})")
 
-    account = get_account(args.token, args.account)
-    info = deploy(args.token, account, args.name)
+    info = deploy(token, account, args.name)
 
     host = f"{args.name}.{info['subdomain']}.workers.dev"
     configs = build_configs(info["uuid"], info["token"], host)

@@ -7,7 +7,7 @@ configs. Finds the Cloudflare API token automatically (env, ~/.shen-vless/token,
 
 Usage:
     python3 deploy.py [--token <CF_API_TOKEN>] [--account <ACCOUNT_ID>]
-                      [--name shen] [--save configs.txt] [--json]
+                      [--name vless] [--save configs.txt] [--json]
 """
 
 import argparse
@@ -239,7 +239,7 @@ def main():
                     help="Cloudflare API token (auto-detected if omitted)")
     ap.add_argument("--account", default=os.environ.get("CF_ACCOUNT_ID"),
                     help="Cloudflare account id (auto-detected if omitted)")
-    ap.add_argument("--name", default="shen", help="Worker script name")
+    ap.add_argument("--name", default="vless", help="Worker script name")
     ap.add_argument("--save", default=str(SHEN_HOME / "configs.txt"),
                     help="Where to save the configs (default: ~/.shen-vless/configs.txt)")
     ap.add_argument("--json", action="store_true", help="Print machine-readable JSON")

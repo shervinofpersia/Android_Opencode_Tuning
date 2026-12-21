@@ -72,7 +72,7 @@ python3 <this-skill-folder>/deploy.py --token "<CF_API_TOKEN>"   # or pass one
 Options:
 
 - `--account <ACCOUNT_ID>` — pick a specific account when the token sees more than one.
-- `--name shen` — worker script name (change it for multiple workers).
+- `--name vless` — worker script name (change it for multiple workers).
 - `--json` — machine-readable output.
 - `--save <path>` — where to write configs (default `~/.shen-vless/configs.txt`, chmod 600).
 

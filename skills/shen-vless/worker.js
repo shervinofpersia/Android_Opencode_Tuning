@@ -26,7 +26,8 @@ function e(a, b) {
   return out;
 }
 
-function f(data) {
+async function f(data) {
+  if (typeof Blob !== 'undefined' && data instanceof Blob) data = await data.arrayBuffer();
   if (data instanceof ArrayBuffer) return new Uint8Array(data);
   if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
   if (typeof data === 'string') return new TextEncoder().encode(data);
@@ -69,12 +70,12 @@ function g(buf) {
     return { error: true };
   }
 
-  if (cmd !== 1) return { error: true }; // TCP only (UDP not supported)
+  if (cmd !== 1) return { error: true };
 
   return { port, address, payload: buf.subarray(off) };
 }
 
-function h(ws) {
+function h(ws, early) {
   let acc = new Uint8Array(0);
   let remote = null;
   let remoteWriter = null;
@@ -88,23 +89,18 @@ function h(ws) {
     try { ws.close(); } catch {}
   };
 
-  ws.addEventListener('message', async (ev) => {
-    if (closed) return;
-    const chunk = f(ev.data);
-    if (!chunk) return;
-
+  async function feed(chunk) {
+    if (closed || !chunk || !chunk.length) return;
     if (remote) {
       try { await remoteWriter.write(chunk); }
       catch { shutdown(); }
       return;
     }
-
     acc = e(acc, chunk);
     const parsed = g(acc);
     if (parsed === null) return;
     if (parsed.error) { shutdown(); return; }
     acc = new Uint8Array(0);
-
     try {
       remote = connect({ hostname: parsed.address, port: parsed.port });
       remoteWriter = remote.writable.getWriter();
@@ -121,10 +117,24 @@ function h(ws) {
     } catch {
       shutdown();
     }
-  });
+  }
 
+  ws.addEventListener('message', async (ev) => {
+    const chunk = await f(ev.data);
+    if (chunk) await feed(chunk);
+  });
   ws.addEventListener('close', shutdown);
   ws.addEventListener('error', shutdown);
+
+  if (early) {
+    try {
+      const b64 = early.split(',')[0].trim().replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      feed(arr);
+    } catch {}
+  }
 }
 
 export default {
@@ -138,7 +148,8 @@ export default {
     const client = pair[0];
     const server = pair[1];
     server.accept();
-    h(server);
+    server.binaryType = 'arraybuffer';
+    h(server, request.headers.get('sec-websocket-protocol') || '');
     return new Response(null, { status: 101, webSocket: client });
   },
 };

@@ -28,12 +28,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 SHEN_HOME = pathlib.Path(os.environ.get("SHEN_HOME") or (pathlib.Path.home() / ".shen-vless"))
 
 CLEAN_IPS = [
-    "104.16.123.96",
     "104.17.0.1",
     "104.18.0.1",
     "104.19.0.1",
-    "162.159.0.1",
-    "172.64.0.1",
+    "172.67.203.220",
+    "188.114.96.1",
+    "188.114.97.1",
 ]
 
 
@@ -155,7 +155,7 @@ def validate_worker_name(name):
     return name
 
 
-def deploy(token, account, name):
+def deploy(token, account, name, region="aws:us-east-1"):
     src = (HERE / "worker.js").read_text(encoding="utf-8")
     if "__SHEN_UUID__" not in src or "__SHEN_PATH__" not in src:
         raise RuntimeError("worker.js is missing placeholder markers.")
@@ -166,6 +166,8 @@ def deploy(token, account, name):
     code = src.replace("__SHEN_UUID__", uid).replace("__SHEN_PATH__", ws_path)
 
     meta = {"main_module": "worker.js", "compatibility_date": time.strftime("%Y-%m-%d", time.gmtime())}
+    if region and region.lower() != "none":
+        meta["placement"] = {"region": region}
     body, ctype = multipart([
         ("metadata", None, "application/json", json.dumps(meta).encode()),
         ("worker.js", "worker.js", "application/javascript+module", code.encode()),
@@ -272,6 +274,9 @@ def main():
                     help="Cloudflare account id (auto-detected if omitted)")
     ap.add_argument("--name", default=None,
                     help="Neutral Worker script name (default: random; no proxy/config words)")
+    ap.add_argument("--region", default="aws:us-east-1",
+                    help="Placement region for egress location (default: aws:us-east-1 = US; "
+                         "e.g. gcp:asia-south1 = India; 'none' = nearest to user)")
     ap.add_argument("--save", default=str(SHEN_HOME / "configs.txt"),
                     help="Where to save the configs (default: ~/.shen-vless/configs.txt)")
     ap.add_argument("--json", action="store_true", help="Print machine-readable JSON")
@@ -303,7 +308,7 @@ def main():
         print(f"token: ok ({source})")
 
     name = validate_worker_name(args.name) if args.name else neutral_name()
-    info = deploy(token, account, name)
+    info = deploy(token, account, name, args.region)
 
     host = f"{name}.{info['subdomain']}.workers.dev"
     configs = build_configs(info["uuid"], info["token"], host)
@@ -314,6 +319,7 @@ def main():
         "path": info["path"],
         "name": name,
         "subdomain": info["subdomain"],
+        "region": args.region,
     }
     try:
         SHEN_HOME.mkdir(parents=True, exist_ok=True)
@@ -342,6 +348,7 @@ def main():
         print(f"   host : {host}")
         print(f"   uuid : {info['uuid']}")
         print(f"   path : {info['path']}")
+        print(f"   region: {args.region}")
         print()
         print("── SHΞN™ configs ─────────────────────────────")
         for c in configs:

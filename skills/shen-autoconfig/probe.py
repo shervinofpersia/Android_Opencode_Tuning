@@ -27,14 +27,13 @@ SHEN_HOME = pathlib.Path(os.environ.get("SHEN_HOME") or (pathlib.Path.home() / "
 DEFAULT_STATE = SHEN_HOME / "state.json"
 
 CLEAN_IPS = [
-    "104.16.123.96",
     "104.17.0.1",
     "104.18.0.1",
     "104.19.0.1",
-    "162.159.0.1",
-    "172.64.0.1",
+    "172.67.203.220",
     "188.114.96.1",
-    "190.93.240.1",
+    "188.114.97.1",
+    "104.21.0.1",
 ]
 
 CF_PORTS = [443, 2053, 2083, 2087, 2096, 8443]
@@ -193,20 +192,24 @@ def choose_plan(state, timeout=4.0):
     best_clean = next((r for r in ok if r["kind"] == "clean"), None)
 
     configs = []
+    clean_ok = [r for r in ok if r["kind"] == "clean"]
     if direct_ok:
         best = best_dns
         configs.append(make_config(host, 443, host, uid, path, frag="SHΞN™-AUTO"))
-        configs.append(make_config(best["ip"], 443, host, uid, path, ed=True,
+        configs.append(make_config(host, 443, host, uid, path, ed=True,
                                    frag="SHΞN™-AUTO-ED"))
-        if best_clean and best_clean["ip"] != best["ip"]:
-            configs.append(make_config(best_clean["ip"], 443, host, uid, path,
+        if clean_ok:
+            configs.append(make_config(clean_ok[0]["ip"], 443, host, uid, path,
                                        frag="SHΞN™-AUTO-IP"))
+            if len(clean_ok) > 1:
+                configs.append(make_config(clean_ok[1]["ip"], 443, host, uid, path,
+                                           frag="SHΞN™-AUTO-IP2"))
     elif best_clean:
         best = best_clean
         configs.append(make_config(best_clean["ip"], 443, host, uid, path,
                                    frag="SHΞN™-AUTO-IP"))
-        for r in ok:
-            if r["kind"] == "clean" and r["ip"] != best_clean["ip"]:
+        for r in clean_ok:
+            if r["ip"] != best_clean["ip"]:
                 configs.append(make_config(r["ip"], 443, host, uid, path,
                                            frag="SHΞN™-AUTO-IP2"))
                 if len(configs) >= 3:

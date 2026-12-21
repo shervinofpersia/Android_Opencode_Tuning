@@ -73,6 +73,7 @@ Options:
 
 - `--account <ACCOUNT_ID>` — pick a specific account when the token sees more than one.
 - `--name <name>` — optional **neutral** worker script name; proxy/config words (vless, vpn, proxy, config, …) are rejected. Default: a random 8-char neutral name.
+- `--region <region>` — placement region for egress location (default `aws:us-east-1` = US; e.g. `gcp:asia-south1` = India; `none` = nearest to the user). Needed for country-sensitive sites like Google AI Studio.
 - `--json` — machine-readable output.
 - `--save <path>` — where to write configs (default `~/.shen-vless/configs.txt`, chmod 600).
 

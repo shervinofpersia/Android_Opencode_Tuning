@@ -27,3 +27,5 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 |---|---|
 | [`portable-android-build`](portable-android-build/) | ساخت اپ اندروید با GitHub Actions، بدون Android Studio/SDK |
 | [`keybank`](keybank/) | نصب و کار با بانک کلید گردشی OpenCode (ستاپ کامل در [`setups/keybank`](../setups/keybank/)) |
+| [`shen-vless`](shen-vless/) | دیپلوی یک‌توکنه‌ی ورکر `VLESS` روی `Cloudflare Workers` (ستاپ کامل در [`setups/shen-vless`](../setups/shen-vless/)) |
+| [`shen-autoconfig`](shen-autoconfig/) | «کانفیگ بساز»: اسکن زنده‌ی شبکه + ساخت کانفیگ متناسب با وضعیت فعلی |

@@ -38,6 +38,8 @@ Items (full catalog: https://github.com/wedontstay/Android_Opencode_Tuning):
   portable-android-build   skill: build signed Android APKs via GitHub Actions
   keybank                  setup + skill: rotating API key-bank for OpenCode
   rtl-chat                 setup: fix mixed Persian/English chat rendering (global AGENTS.md rule)
+  shen-vless               setup + skill: one-token VLESS Worker on Cloudflare Workers (+ shen-autoconfig)
+  shen-autoconfig          skill: "make config" — live network scan + adaptive VLESS config
 
 Skill options:
   --claude       install to ~/.claude/skills (Claude Code + OpenCode)

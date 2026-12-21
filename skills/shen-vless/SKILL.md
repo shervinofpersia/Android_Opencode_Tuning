@@ -1,0 +1,127 @@
+---
+name: shen-vless
+description: One-token deploy wizard for a VLESS-over-WebSocket Cloudflare Worker. Use when the user gives a Cloudflare API token and asks to "deploy / set up / build a VLESS config" or wants a free VLESS config on Cloudflare Workers. The skill creates the UUID, hidden path and workers.dev subdomain, uploads worker.js, and returns ready vless:// configs for v2rayNG / sing-box / Clash. Only a Cloudflare token is needed.
+version: 1.0.0
+brand: "SHΞN™"
+strategist: "SHΞЯVIN™"
+language: English
+audience: coding agents (opencode) on Termux/Android or any host with python3
+license: "Proprietary - © 2026 SHΞЯVIN™ / SHΞN™. All rights reserved."
+---
+
+<div align="center">
+
+# SHΞN™
+## VLESS Worker Deploy Skill
+
+**Strategist:** SHΞЯVIN™ · **Brand:** SHΞN™ · **Skill version:** 1.0.0
+
+*One Cloudflare token in, a handful of ready `vless://` configs out.*
+
+</div>
+
+---
+
+## 0. What this does (30-second version)
+
+The agent asks the user for **one thing only**: a Cloudflare API token.
+Then it runs `deploy.py`, which:
+
+1. verifies the token,
+2. finds the account and the `*.workers.dev` subdomain (creating one if missing),
+3. generates a fresh `UUID` and a secret WebSocket path,
+4. injects them into `worker.js` and uploads it as a Worker,
+5. enables the `workers.dev` route,
+6. writes the deployment info to `~/.shen-vless/state.json`,
+7. prints ready `vless://` configs (main + early-data + clean-IP variants).
+
+The user only needs to copy a config into `v2rayNG` / `sing-box` / `Clash` and connect.
+
+## 1. Collect the token (the only input)
+
+Ask the user for their Cloudflare API token. Do **not** ask for a password.
+If they don't have a token yet, point them to:
+
+- Create token: https://dash.cloudflare.com/profile/api-tokens
+- Simplest: use the **Edit Cloudflare Workers** template.
+
+Minimum custom permissions if they build it by hand:
+
+- `Account` → `Workers Scripts` → `Edit`
+- `Account` → `Account Settings` → `Read` (used to list accounts; can be skipped if the user also gives the Account ID)
+
+## 2. Run the deployer
+
+`deploy.py` and `worker.js` sit in the **same folder as this SKILL.md** — usually
+`~/.config/opencode/skills/shen-vless/` (or `~/.claude/skills/shen-vless/`,
+or `~/shen-vless/` if installed from the kit). Run it from that folder:
+
+```bash
+python3 <this-skill-folder>/deploy.py --token "<CF_API_TOKEN>"
+```
+
+Options:
+
+- `--account <ACCOUNT_ID>` — pick a specific account when the token sees more than one.
+- `--name shen` — worker script name (change it for multiple workers).
+- `--json` — machine-readable output.
+- `--save <path>` — where to write configs (default `~/.shen-vless/configs.txt`, chmod 600).
+
+Never echo the token back into chat. Pass it as an argument or via `CF_API_TOKEN`.
+
+## 3. Deliver the result to the user
+
+The script prints a block like:
+
+```
+✅ Deployed
+   host : shen.<subdomain>.workers.dev
+   uuid : <uuid>
+   path : /<secret>
+
+── VLESS configs ─────────────────────────────
+vless://...#SHEN-VLESS
+vless://...#SHEN-VLESS-ED
+vless://...#SHEN-VLESS-104-16-123-96
+```
+
+Give the user:
+
+1. the **first** (`SHEN-VLESS`) config — the default to try,
+2. the `ED` config as the second option (early-data),
+3. the clean-IP variants if the main one doesn't connect in Iran.
+
+Tell them to import the link into `v2rayNG` (Android) or `sing-box` / `Clash`.
+
+After the first deploy, the user can just say **«کانفیگ بساز»** and the
+`shen-autoconfig` skill will scan the network and pick the best current setup.
+
+## 4. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `Token check failed` / 401 | Token wrong or expired; create a new one. |
+| `Could not list accounts` | Token lacks `Account Settings:Read`; add it or pass `--account`. |
+| Multiple accounts warning | Re-run with `--account <ID>` from the printed list. |
+| `Warning: could not auto-enable workers.dev` | Enable manually: Dashboard → Workers & Pages → the worker → Settings → `workers.dev`. |
+| Worker deployed but config won't connect | Use the `shen-autoconfig` skill («کانفیگ بساز») so it picks a working path. |
+| Need a fresh UUID/path | Re-run the deployer (overwrites the worker; old links stop working). |
+
+## 5. Hard truths to tell the user (briefly, once)
+
+- Each worker handles ~100K requests/day — fine for 2–3 people, not a public VPN.
+- `VLESS` here is **TCP only**; UDP is not proxied.
+- Cloudflare's terms restrict using Workers as a proxy — use a **secondary** account.
+- Treat the token and configs as secrets (`~/.shen-vless/` is created with `chmod 600` files).
+
+## 6. Files
+
+```
+shen-vless/            ← this skill folder (also ~/shen-vless/ in the kit)
+  SKILL.md
+  worker.js    VLESS-over-WebSocket Worker (UUID + path injected at deploy)
+  deploy.py    one-token deployer (stdlib only)
+~/.shen-vless/
+  state.json   host / uuid / path of the last deployment
+  configs.txt  configs from the last deploy (chmod 600)
+```

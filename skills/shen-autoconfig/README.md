@@ -1,0 +1,26 @@
+# shen-autoconfig — اسکیل ساخت کانفیگ هوشمند
+
+‫این اسکیل هر بار که کاربر بگوید «کانفیگ بساز»، همان لحظه وضعیت شبکه را می‌سنجد و کانفیگ `VLESS` متناسب با همان شبکه را می‌سازد: `DNS`، `TCP`، هندشیک `TLS`، ارتقای واقعی `WebSocket`، تأخیر مسیرها و پورت‌های باز `Cloudflare`. بر اساس نتیجه یا دامنه را انتخاب می‌کند یا سریع‌ترین `IP` تمیز، و نسخه‌ی `ED` را هم می‌دهد. اگر هیچ مسیری جواب ندهد، علت را گزارش می‌کند و کانفیگ الکی نمی‌سازد.‬
+
+## نصب
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-autoconfig
+```
+
+‫برای اینکه دیپلوی اولیه هم نصب شود، در عوض از `bash install.sh shen-vless` استفاده کن که هر دو را نصب می‌کند.‬
+
+## استفاده
+
+```bash
+python3 ~/.config/opencode/skills/shen-autoconfig/probe.py
+```
+
+‫یا در `OpenCode` بگو: **«کانفیگ بساز»**. خواندن `state.json` از `~/.shen-vless/` است؛ اگر نبود، اول اسکیل `shen-vless` را یک‌بار اجرا کن.‬
+
+## فایل‌ها
+
+```text
+SKILL.md     # بدنه‌ی اسکیل
+probe.py     # اسکن زنده‌ی شبکه + سازنده‌ی کانفیگ
+```

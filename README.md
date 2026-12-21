@@ -91,13 +91,21 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 
 ## ⚡ shen-vless — ورکر VLESS روی Cloudflare Workers
 
-یک ورکر سبک `VLESS-over-WebSocket` به‌همراه اسکیل هوشمند. کاربر فقط توکن `Cloudflare` می‌دهد و می‌گوید «کانفیگ بساز»؛ اسکیل ورکر را روی حساب خودش دیپلوی می‌کند و دقیقاً دو کانفیگ `vless://` روی دامنه‌ی ورکر تحویل می‌دهد: `SHΞN™-AUTO` و `SHΞN™-AUTO-ED`. خروجی پیش‌فرض از آمریکا (`aws:us-east-1`) است. بارهای بعد، اسکیل `shen-autoconfig` همان لحظه شبکه را اسکن می‌کند (`DNS`، `TCP`، `TLS`، ارتقای `WebSocket` و پورت‌ها) و اگر مسیر دامنه جواب بدهد همان دو کانفیگ را می‌سازد؛ آی‌پی تمیز تولید نمی‌شود. اگر مسیر دامنه جواب ندهد، علت را صادقانه گزارش می‌کند.
+یک ورکر سبک `VLESS-over-WebSocket` به‌همراه اسکیل هوشمند. کاربر فقط توکن `Cloudflare` می‌دهد و می‌گوید «کانفیگ بساز»؛ اسکیل ورکر را روی حساب خودش دیپلوی می‌کند، **قبل و بعد از ساخت شبکه را واقعاً تست می‌کند** (شش پورت `Cloudflare` با هندشیک `TLS` + `WebSocket`، انتخاب سریع‌ترین پورت سالم و تایید دوباره‌اش) و فقط اگر تست رد نشود دقیقاً دو کانفیگ `vless://` روی دامنه‌ی ورکر تحویل می‌دهد: `SHΞN™-AUTO` و `SHΞN™-AUTO-ED`؛ وگرنه هیچ کانفیگی نمی‌دهد و علت را می‌گوید. خروجی پیش‌فرض از آمریکا (`aws:us-east-1`) است. آی‌پی تمیز تولید نمی‌شود.
 
 **نصب (یک خط — هر دو اسکیل با هم):**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
 ```
+
+‫**نصب برای کاربرت با یک خط (بدون توکن):** اگر ورکر را ساخته‌ای، این را به کاربر بده تا اسکیل‌ها نصب شوند و مشخصات همان ورکر هم داخل `state.json` بنشیند؛ از آن به بعد با «کانفیگ بساز» خودش شبکه‌اش را تست می‌کند و کانفیگ می‌گیرد:‬
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless --host=<name.sub>.workers.dev --uuid=<UUID> --path=/<secret>
+```
+
+‫(یا به‌جای سه مقدار: `--config='vless://…'`.)‬
 
 📄 [راهنمای کامل](setups/shen-vless/README.md) · [SKILL.md دیپلوی](skills/shen-vless/SKILL.md) · [SKILL.md اتوکانفیگ](skills/shen-autoconfig/SKILL.md)
 

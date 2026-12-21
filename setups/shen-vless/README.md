@@ -17,6 +17,16 @@ bash install.sh shen-vless --skill-only
 bash install.sh shen-autoconfig
 ```
 
+## تحویل به کاربر با یک خط (بدون توکن)
+
+‫اگر ورکر را قبلاً ساخته‌ای و فقط می‌خواهی کاربرت از این به بعد خودش کانفیگ بسازد، همین یک خط را به او بده؛ اسکیل‌ها را نصب می‌کند و مشخصات ورکر را هم داخل `state.json` می‌نویسد:‬
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless --host=<name.sub>.workers.dev --uuid=<UUID> --path=/<secret>
+```
+
+‫به‌جای سه مقدار، می‌توانی کل لینک `vless://` موجود را هم بدهی: `--config='vless://…'` (به‌صورت `--key=value` تا نصاب اصلی درست پاس بدهد). بعد کافی است کاربر در یک سشن تازه بگوید **«کانفیگ بساز»** — بدون توکن، هر بار شبکه‌ی خودش تست می‌شود، سریع‌ترین پورت سالم انتخاب و دوباره تایید می‌شود و دو کانفیگ `SHΞN™-AUTO` و `SHΞN™-AUTO-ED` تحویل می‌گیرد. اگر هیچ مسیری جواب نداد، علت گزارش می‌شود و کانفیگ تست‌نشده داده نمی‌شود.‬
+
 ## استفاده
 
 1. ‫`OpenCode` را باز کن.‬

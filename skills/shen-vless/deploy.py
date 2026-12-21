@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SHΞN™ VLESS Worker — one-token deployer.
+"""SHΞN™ Worker — one-token deployer.
 
 Deploys worker.js to the user's own Cloudflare account and prints ready VLESS
 configs. Finds the Cloudflare API token automatically (env, ~/.shen-vless/token,
@@ -126,6 +126,35 @@ def get_or_create_subdomain(token, account):
     raise RuntimeError(f"Could not create a workers.dev subdomain: {last}")
 
 
+BAD_NAME_PARTS = (
+    "vless", "vmess", "trojan", "shadow", "vpn", "proxy", "proxies",
+    "config", "cfg", "clash", "v2ray", "xray", "singbox", "warp",
+    "tunnel", "socks", "websocket", "socket", "shen", "sub", "worker",
+)
+
+
+def neutral_name(length=8):
+    """Random worker script name with no proxy/config-domain words."""
+    alphabet = string.ascii_lowercase + string.digits
+    while True:
+        cand = secrets.choice(string.ascii_lowercase) + "".join(
+            secrets.choice(alphabet) for _ in range(length - 1)
+        )
+        if not any(part in cand for part in BAD_NAME_PARTS):
+            return cand
+
+
+def validate_worker_name(name):
+    low = name.lower()
+    for part in BAD_NAME_PARTS:
+        if part in low:
+            raise SystemExit(
+                f"worker name {name!r} contains proxy/config-domain word {part!r}; "
+                "use a neutral name (or omit --name for a random one)"
+            )
+    return name
+
+
 def deploy(token, account, name):
     src = (HERE / "worker.js").read_text(encoding="utf-8")
     if "__SHEN_UUID__" not in src or "__SHEN_PATH__" not in src:
@@ -166,7 +195,7 @@ def build_configs(uid, ws_token, host):
         f"?encryption=none&security=tls&sni={host}&fp=chrome"
         f"&type=ws&host={host}&path={path_enc}&alpn=http%2F1.1"
     )
-    frag = quote("SHΞN™-VLESS")
+    frag = quote("SHΞN™")
     configs = [base + "#" + frag]
 
     ed_path = quote("/" + ws_token, safe="") + "%3Fed%3D2048"
@@ -174,11 +203,11 @@ def build_configs(uid, ws_token, host):
         f"vless://{uid}@{host}:443"
         f"?encryption=none&security=tls&sni={host}&fp=chrome"
         f"&type=ws&host={host}&path={ed_path}&alpn=http%2F1.1"
-        f"#{quote('SHΞN™-VLESS-ED')}"
+        f"#{quote('SHΞN™-ED')}"
     )
 
     for ip in CLEAN_IPS:
-        tag = quote("SHΞN™-VLESS-" + ip.replace(".", "-"))
+        tag = quote("SHΞN™-" + ip.replace(".", "-"))
         configs.append(
             f"vless://{uid}@{ip}:443"
             f"?encryption=none&security=tls&sni={host}&fp=chrome"
@@ -236,14 +265,13 @@ def verify_token(token, account):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Deploy SHΞN™ VLESS Worker")
+    ap = argparse.ArgumentParser(description="Deploy SHΞN™ Worker")
     ap.add_argument("--token", default=None,
                     help="Cloudflare API token (auto-detected if omitted)")
     ap.add_argument("--account", default=os.environ.get("CF_ACCOUNT_ID"),
                     help="Cloudflare account id (auto-detected if omitted)")
     ap.add_argument("--name", default=None,
-                    help="Worker script name (default: random neutral name; "
-                         "avoid names like vless/shen)")
+                    help="Neutral Worker script name (default: random; no proxy/config words)")
     ap.add_argument("--save", default=str(SHEN_HOME / "configs.txt"),
                     help="Where to save the configs (default: ~/.shen-vless/configs.txt)")
     ap.add_argument("--json", action="store_true", help="Print machine-readable JSON")
@@ -274,10 +302,7 @@ def main():
     if not args.json:
         print(f"token: ok ({source})")
 
-    name = args.name or (
-        secrets.choice(string.ascii_lowercase)
-        + "".join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(7))
-    )
+    name = validate_worker_name(args.name) if args.name else neutral_name()
     info = deploy(token, account, name)
 
     host = f"{name}.{info['subdomain']}.workers.dev"
@@ -318,7 +343,7 @@ def main():
         print(f"   uuid : {info['uuid']}")
         print(f"   path : {info['path']}")
         print()
-        print("── SHΞN™ VLESS configs ───────────────────────")
+        print("── SHΞN™ configs ─────────────────────────────")
         for c in configs:
             print(c)
         print("──────────────────────────────────────────────")

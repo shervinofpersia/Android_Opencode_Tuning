@@ -72,7 +72,7 @@ python3 <this-skill-folder>/deploy.py --token "<CF_API_TOKEN>"   # or pass one
 Options:
 
 - `--account <ACCOUNT_ID>` — pick a specific account when the token sees more than one.
-- `--name <name>` — optional worker script name (default: a random neutral 8-char name; avoid names like `vless` or `shen`).
+- `--name <name>` — optional **neutral** worker script name; proxy/config words (vless, vpn, proxy, config, …) are rejected. Default: a random 8-char neutral name.
 - `--json` — machine-readable output.
 - `--save <path>` — where to write configs (default `~/.shen-vless/configs.txt`, chmod 600).
 
@@ -88,16 +88,16 @@ The script prints a block like:
    uuid : <uuid>
    path : /<secret>
 
-── SHΞN™ VLESS configs ───────────────────────
-vless://...#SHΞN™-VLESS
-vless://...#SHΞN™-VLESS-ED
-vless://...#SHΞN™-VLESS-104-16-123-96
+── SHΞN™ configs ─────────────────────────────
+vless://...#SHΞN™
+vless://...#SHΞN™-ED
+vless://...#SHΞN™-104-16-123-96
 ```
 
 Give the user:
 
-1. the **first** (`SHΞN™-VLESS`) config — the default to try,
-2. the `SHΞN™-VLESS-ED` config as the second option (early-data),
+1. the **first** (`SHΞN™`) config — the default to try,
+2. the `SHΞN™-ED` config as the second option (early-data),
 3. the clean-IP variants if the main one doesn't connect in Iran.
 
 Tell them to import the link into `v2rayNG` (Android) or `sing-box` / `Clash`.
@@ -114,7 +114,7 @@ After the first deploy, the user can just say **«کانفیگ بساز»** and 
 | Multiple accounts warning | Re-run with `--account <ID>` from the printed list. |
 | `Warning: could not auto-enable workers.dev` | Enable manually: Dashboard → Workers & Pages → the worker → Settings → `workers.dev`. |
 | Worker deployed but config won't connect | Use the `shen-autoconfig` skill («کانفیگ بساز») so it picks a working path. |
-| `500 error code: 1101` after deploy | Wait 15–20s for Cloudflare rollout before testing. If it persists, the code signature is being blocked: delete the old worker and redeploy with this skill (obfuscated `worker.js` + random name). |
+| `500 error code: 1101` after deploy | Wait 15–20s for Cloudflare rollout before testing. If it persists, the code signature is being blocked: delete the old worker and redeploy with this skill (obfuscated `worker.js` + neutral random name). |
 | Need a fresh UUID/path | Re-run the deployer (overwrites the worker; old links stop working). |
 
 ## 5. Hard truths to tell the user (briefly, once)

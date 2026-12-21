@@ -57,7 +57,7 @@ def is_cf_ip(ip):
     )
 
 
-def make_config(addr, port, host, uid, path, ed=False, frag="SHΞN™-VLESS"):
+def make_config(addr, port, host, uid, path, ed=False, frag="SHΞN™"):
     path_enc = quote(path, safe="")
     if ed:
         path_enc += "%3Fed%3D2048"

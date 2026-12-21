@@ -99,13 +99,13 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
 ```
 
-‫**نصب برای کاربرت با یک خط (بدون توکن):** اگر ورکر را ساخته‌ای، این را به کاربر بده تا اسکیل‌ها نصب شوند و مشخصات همان ورکر هم داخل `state.json` بنشیند؛ از آن به بعد با «کانفیگ بساز» خودش شبکه‌اش را تست می‌کند و کانفیگ می‌گیرد:‬
+‫**برای کاربری که از قبل کانفیگ گرفته:** همین یک خط نصب کافی است — هیچ `uuid` یا مسیری لازم نیست داخل دستور بگذاری:‬
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless --host=<name.sub>.workers.dev --uuid=<UUID> --path=/<secret>
+curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
 ```
 
-‫(یا به‌جای سه مقدار: `--config='vless://…'`.)‬
+‫بعد کاربر در یک سشن تازه می‌گوید «کانفیگ بساز». بار اول، اسکیل اگر `state.json` را پیدا نکند، از او می‌خواهد همان لینک `vless://` فعلی‌اش را یک‌بار پیست کند؛ از همان، ورکر را می‌شناسد، `state.json` را می‌سازد و تست شبکه‌ی خودش را انجام می‌دهد. بارهای بعد دیگر چیزی نمی‌پرسد.‬
 
 📄 [راهنمای کامل](setups/shen-vless/README.md) · [SKILL.md دیپلوی](skills/shen-vless/SKILL.md) · [SKILL.md اتوکانفیگ](skills/shen-autoconfig/SKILL.md)
 

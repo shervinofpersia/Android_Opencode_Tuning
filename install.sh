@@ -47,8 +47,6 @@ Skill options:
   --skill-only   install only the skill of an item that also ships a setup
 
 Setup options: anything else is passed to the item's install.sh (e.g. --yes, --no-cron).
-For shen-vless: --host=<h> --uuid=<u> --path=/<p>  (or --config='vless://…') also seeds
-~/.shen-vless/state.json so «کانفیگ بساز» works with no token.
 EOF
 }
 

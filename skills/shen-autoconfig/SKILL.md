@@ -75,6 +75,8 @@ python3 <this-skill-folder>/probe.py
 
 Options:
 
+- `--config 'vless://…'` — seed `state.json` from an existing config link (used only
+  when `~/.shen-vless/state.json` does not exist yet; see §4).
 - `--timeout 4` — per-connection timeout in seconds.
 - `--json` — machine-readable result.
 - `--state <path>` — custom state file.
@@ -98,7 +100,20 @@ Options:
 
 ## 4. If `~/.shen-vless/state.json` is missing
 
-Tell the user to deploy once first (the `shen-vless` skill), then re-run:
+If the user already has a `vless://` config link (from the operator who
+deployed their worker), do **not** ask for a Cloudflare token and do **not**
+ask them to put `uuid`/`path` in an install command. Ask them to paste one
+existing link once, then run:
+
+```bash
+python3 <this-skill-folder>/probe.py --config '<vless://...>'
+```
+
+It extracts host / uuid / path, saves `~/.shen-vless/state.json` (chmod 600),
+and continues with the normal live scan right away. Later runs need no link.
+
+Only if the user has no worker at all, tell them to deploy once first
+(`shen-vless` skill), then re-run:
 
 ```bash
 python3 <shen-vless skill folder>/deploy.py --token "<CF_API_TOKEN>"

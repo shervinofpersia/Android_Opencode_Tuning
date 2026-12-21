@@ -256,29 +256,97 @@ def render(res):
     return "\n".join(lines)
 
 
-def main():
-    ap = argparse.ArgumentParser(description="SHΞN™ smart autoconfig")
-    ap.add_argument("--state", default=str(DEFAULT_STATE))
-    ap.add_argument("--timeout", type=float, default=4.0)
-    ap.add_argument("--json", action="store_true")
-    args = ap.parse_args()
+def parse_config_link(link):
+    """Extract host / uuid / path from an existing vless:// link."""
+    from urllib.parse import parse_qs, unquote, urlparse
 
+    link = (link or "").strip()
+    if not link.lower().startswith("vless://"):
+        raise SystemExit("that is not a vless:// link")
+    u = urlparse(link)
+    uid = unquote(u.username or "")
+    host = u.hostname or ""
+    qs = parse_qs(u.query)
+    path = unquote((qs.get("path") or [""])[0])
+    path = path.split("?", 1)[0].split("#", 1)[0]
+    if not path.startswith("/"):
+        path = "/" + path
+    if not (uid and host and len(path) > 1):
+        raise SystemExit("could not read uuid / host / path from that vless:// link")
+    return {"host": host, "uuid": uid, "path": path}
+
+
+def load_or_seed_state(args):
     p = pathlib.Path(args.state)
+    if args.config:
+        state = parse_config_link(args.config)
+        # Keep optional metadata if a state file already exists.
+        if p.exists():
+            try:
+                old = json.loads(p.read_text(encoding="utf-8"))
+                for k in ("name", "subdomain", "region"):
+                    if old.get(k):
+                        state.setdefault(k, old[k])
+            except Exception:
+                pass
+        state.setdefault("name", state["host"].split(".", 1)[0])
+        sub = state["host"].split(".", 1)[1].rsplit(".workers.dev", 1)[0] if state["host"].count(".") >= 2 else ""
+        if sub and "workers.dev" in state["host"]:
+            state.setdefault("subdomain", sub)
+        state.setdefault("region", "none")
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(state, indent=2), encoding="utf-8")
+            try:
+                os.chmod(p, 0o600)
+            except OSError:
+                pass
+        except OSError:
+            pass
+        return state
     if not p.exists():
         raise SystemExit(
-            f"state not found at {p}. Run the shen-vless deployer first:\n"
-            f"  python3 <shen-vless skill dir>/deploy.py --token <CF_API_TOKEN>"
+            "no worker registered yet.\n"
+            "Have an existing config link? Paste it once:\n"
+            "  python3 probe.py --config 'vless://...'\n"
+            "No worker at all? Deploy once first:\n"
+            "  python3 <shen-vless skill dir>/deploy.py --token <CF_API_TOKEN>"
         )
     state = json.loads(p.read_text(encoding="utf-8"))
     for k in ("host", "uuid", "path"):
         if not state.get(k):
             raise SystemExit(f"state file is missing '{k}'")
+    return state
+
+
+def main():
+    ap = argparse.ArgumentParser(description="SHΞN™ smart autoconfig")
+    ap.add_argument("--state", default=str(DEFAULT_STATE))
+    ap.add_argument("--config", default=None,
+                    help="existing vless:// link; seeds state.json once if missing")
+    ap.add_argument("--timeout", type=float, default=4.0)
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+
+    state = load_or_seed_state(args)
 
     res = choose_plan(state, timeout=args.timeout)
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
         print(render(res))
+
+    if res["ok"]:
+        try:
+            SHEN_HOME.mkdir(parents=True, exist_ok=True)
+            outp = SHEN_HOME / "configs.txt"
+            outp.write_text("\n".join(res["configs"]) + "\n", encoding="utf-8")
+            try:
+                os.chmod(outp, 0o600)
+            except Exception:
+                pass
+        except Exception:
+            pass
 
     if res["ok"]:
         try:

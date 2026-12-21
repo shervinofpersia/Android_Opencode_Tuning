@@ -7,7 +7,7 @@ configs. Finds the Cloudflare API token automatically (env, ~/.shen-vless/token,
 
 Usage:
     python3 deploy.py [--token <CF_API_TOKEN>] [--account <ACCOUNT_ID>]
-                      [--name vless] [--save configs.txt] [--json]
+                      [--name <random>] [--save configs.txt] [--json]
 """
 
 import argparse
@@ -15,7 +15,9 @@ import json
 import os
 import pathlib
 import secrets
+import string
 import sys
+import time
 import urllib.error
 import urllib.request
 import uuid as uuidlib
@@ -134,7 +136,7 @@ def deploy(token, account, name):
     ws_path = "/" + ws_token
     code = src.replace("__SHEN_UUID__", uid).replace("__SHEN_PATH__", ws_path)
 
-    meta = {"main_module": "worker.js", "compatibility_date": "2025-01-01"}
+    meta = {"main_module": "worker.js", "compatibility_date": time.strftime("%Y-%m-%d", time.gmtime())}
     body, ctype = multipart([
         ("metadata", None, "application/json", json.dumps(meta).encode()),
         ("worker.js", "worker.js", "application/javascript+module", code.encode()),
@@ -164,7 +166,7 @@ def build_configs(uid, ws_token, host):
         f"?encryption=none&security=tls&sni={host}&fp=chrome"
         f"&type=ws&host={host}&path={path_enc}&alpn=http%2F1.1"
     )
-    frag = quote("SHEN-VLESS")
+    frag = quote("SHΞN™-VLESS")
     configs = [base + "#" + frag]
 
     ed_path = quote("/" + ws_token, safe="") + "%3Fed%3D2048"
@@ -172,11 +174,11 @@ def build_configs(uid, ws_token, host):
         f"vless://{uid}@{host}:443"
         f"?encryption=none&security=tls&sni={host}&fp=chrome"
         f"&type=ws&host={host}&path={ed_path}&alpn=http%2F1.1"
-        f"#{quote('SHEN-VLESS-ED')}"
+        f"#{quote('SHΞN™-VLESS-ED')}"
     )
 
     for ip in CLEAN_IPS:
-        tag = quote("SHEN-VLESS-" + ip.replace(".", "-"))
+        tag = quote("SHΞN™-VLESS-" + ip.replace(".", "-"))
         configs.append(
             f"vless://{uid}@{ip}:443"
             f"?encryption=none&security=tls&sni={host}&fp=chrome"
@@ -234,12 +236,14 @@ def verify_token(token, account):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Deploy SHEN VLESS Worker")
+    ap = argparse.ArgumentParser(description="Deploy SHΞN™ VLESS Worker")
     ap.add_argument("--token", default=None,
                     help="Cloudflare API token (auto-detected if omitted)")
     ap.add_argument("--account", default=os.environ.get("CF_ACCOUNT_ID"),
                     help="Cloudflare account id (auto-detected if omitted)")
-    ap.add_argument("--name", default="vless", help="Worker script name")
+    ap.add_argument("--name", default=None,
+                    help="Worker script name (default: random neutral name; "
+                         "avoid names like vless/shen)")
     ap.add_argument("--save", default=str(SHEN_HOME / "configs.txt"),
                     help="Where to save the configs (default: ~/.shen-vless/configs.txt)")
     ap.add_argument("--json", action="store_true", help="Print machine-readable JSON")
@@ -270,16 +274,20 @@ def main():
     if not args.json:
         print(f"token: ok ({source})")
 
-    info = deploy(token, account, args.name)
+    name = args.name or (
+        secrets.choice(string.ascii_lowercase)
+        + "".join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(7))
+    )
+    info = deploy(token, account, name)
 
-    host = f"{args.name}.{info['subdomain']}.workers.dev"
+    host = f"{name}.{info['subdomain']}.workers.dev"
     configs = build_configs(info["uuid"], info["token"], host)
 
     state = {
         "host": host,
         "uuid": info["uuid"],
         "path": info["path"],
-        "name": args.name,
+        "name": name,
         "subdomain": info["subdomain"],
     }
     try:
@@ -310,7 +318,7 @@ def main():
         print(f"   uuid : {info['uuid']}")
         print(f"   path : {info['path']}")
         print()
-        print("── VLESS configs ─────────────────────────────")
+        print("── SHΞN™ VLESS configs ───────────────────────")
         for c in configs:
             print(c)
         print("──────────────────────────────────────────────")

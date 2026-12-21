@@ -57,7 +57,7 @@ def is_cf_ip(ip):
     )
 
 
-def make_config(addr, port, host, uid, path, ed=False, frag="SHEN-VLESS"):
+def make_config(addr, port, host, uid, path, ed=False, frag="SHΞN™-VLESS"):
     path_enc = quote(path, safe="")
     if ed:
         path_enc += "%3Fed%3D2048"
@@ -195,20 +195,20 @@ def choose_plan(state, timeout=4.0):
     configs = []
     if direct_ok:
         best = best_dns
-        configs.append(make_config(host, 443, host, uid, path, frag="SHEN-AUTO"))
+        configs.append(make_config(host, 443, host, uid, path, frag="SHΞN™-AUTO"))
         configs.append(make_config(best["ip"], 443, host, uid, path,
-                                   frag="SHEN-AUTO-ED"))
+                                   frag="SHΞN™-AUTO-ED"))
         if best_clean and best_clean["ip"] != best["ip"]:
             configs.append(make_config(best_clean["ip"], 443, host, uid, path,
-                                       frag="SHEN-AUTO-IP"))
+                                       frag="SHΞN™-AUTO-IP"))
     elif best_clean:
         best = best_clean
         configs.append(make_config(best_clean["ip"], 443, host, uid, path,
-                                   frag="SHEN-AUTO-IP"))
+                                   frag="SHΞN™-AUTO-IP"))
         for r in ok:
             if r["kind"] == "clean" and r["ip"] != best_clean["ip"]:
                 configs.append(make_config(r["ip"], 443, host, uid, path,
-                                           frag="SHEN-AUTO-IP2"))
+                                           frag="SHΞN™-AUTO-IP2"))
                 if len(configs) >= 3:
                     break
     else:
@@ -235,7 +235,7 @@ def choose_plan(state, timeout=4.0):
 def render(res):
     d = res["diagnosis"]
     lines = []
-    lines.append("── network scan ──────────────────────────────")
+    lines.append("── SHΞN™ network scan ────────────────────────")
     b = d["baseline_tcp"]
     lines.append(f"tcp baseline : {'ok' if b.get('ok') else 'fail'}"
                  + (f" ({b.get('ms')}ms)" if b.get("ok") else f"  {b.get('error','')}"))
@@ -278,14 +278,14 @@ def render(res):
         return "\n".join(lines)
 
     lines.append("")
-    lines.append("── selected configs (best first) ─────────────")
+    lines.append("── SHΞN™ selected configs (best first) ───────")
     lines.extend(res["configs"])
     lines.append("──────────────────────────────────────────────")
     return "\n".join(lines)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="SHEN smart autoconfig")
+    ap = argparse.ArgumentParser(description="SHΞN™ smart autoconfig")
     ap.add_argument("--state", default=str(DEFAULT_STATE))
     ap.add_argument("--timeout", type=float, default=4.0)
     ap.add_argument("--json", action="store_true")

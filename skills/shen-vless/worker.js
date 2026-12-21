@@ -1,27 +1,24 @@
-// SHΞN™ — VLESS-over-WebSocket Worker
-// Lightweight VLESS (TCP) proxy on Cloudflare Workers.
-// UUID and WS path are injected by deploy.py at deploy time.
 
 import { connect } from 'cloudflare:sockets';
 
-const UUID = '__SHEN_UUID__';
-const WS_PATH = '__SHEN_PATH__';
+const a = '__SHEN_UUID__';
+const b = '__SHEN_PATH__';
 
-const UUID_BYTES = (() => {
-  const hex = String(UUID).replace(/-/g, '');
+const c = (() => {
+  const hex = String(a).replace(/-/g, '');
   const out = new Uint8Array(16);
   for (let i = 0; i < 16; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
   return out;
 })();
 
-function bytesEqual(a, b) {
+function d(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
 }
 
-function concatBytes(a, b) {
+function e(a, b) {
   if (!a.length) return b;
   const out = new Uint8Array(a.length + b.length);
   out.set(a, 0);
@@ -29,23 +26,17 @@ function concatBytes(a, b) {
   return out;
 }
 
-function toBytes(data) {
+function f(data) {
   if (data instanceof ArrayBuffer) return new Uint8Array(data);
   if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
   if (typeof data === 'string') return new TextEncoder().encode(data);
   return null;
 }
 
-// VLESS request header:
-//   version(1) uuid(16) addonsLen(1) addons(n) cmd(1) port(2) atyp(1) addr(x) payload(...)
-// Returns:
-//   null          -> not enough bytes yet (keep accumulating)
-//   { error:true} -> invalid / unsupported (close session)
-//   { port, address, payload } -> ready
-function parseVlessHeader(buf) {
+function g(buf) {
   if (buf.length < 18) return null;
   if (buf[0] !== 0) return { error: true };
-  if (!bytesEqual(buf.subarray(1, 17), UUID_BYTES)) return { error: true };
+  if (!d(buf.subarray(1, 17), c)) return { error: true };
 
   let off = 18 + buf[17];
   if (buf.length < off + 4) return null;
@@ -83,7 +74,7 @@ function parseVlessHeader(buf) {
   return { port, address, payload: buf.subarray(off) };
 }
 
-function handleSession(ws) {
+function h(ws) {
   let acc = new Uint8Array(0);
   let remote = null;
   let remoteWriter = null;
@@ -99,18 +90,17 @@ function handleSession(ws) {
 
   ws.addEventListener('message', async (ev) => {
     if (closed) return;
-    const chunk = toBytes(ev.data);
+    const chunk = f(ev.data);
     if (!chunk) return;
 
-    // After the first valid frame, everything is raw payload.
     if (remote) {
       try { await remoteWriter.write(chunk); }
       catch { shutdown(); }
       return;
     }
 
-    acc = concatBytes(acc, chunk);
-    const parsed = parseVlessHeader(acc);
+    acc = e(acc, chunk);
+    const parsed = g(acc);
     if (parsed === null) return;
     if (parsed.error) { shutdown(); return; }
     acc = new Uint8Array(0);
@@ -118,7 +108,6 @@ function handleSession(ws) {
     try {
       remote = connect({ hostname: parsed.address, port: parsed.port });
       remoteWriter = remote.writable.getWriter();
-      // VLESS response header: version 0, addons length 0
       ws.send(new Uint8Array([0, 0]));
       remote.readable
         .pipeTo(new WritableStream({
@@ -142,14 +131,14 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     const upgrade = (request.headers.get('Upgrade') || '').toLowerCase();
-    if (upgrade !== 'websocket' || url.pathname !== WS_PATH) {
+    if (upgrade !== 'websocket' || url.pathname !== b) {
       return new Response('Not Found', { status: 404 });
     }
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
     server.accept();
-    handleSession(server);
+    h(server);
     return new Response(null, { status: 101, webSocket: client });
   },
 };

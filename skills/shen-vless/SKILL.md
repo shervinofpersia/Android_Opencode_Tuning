@@ -29,8 +29,8 @@ Then it runs `deploy.py`, which:
 
 1. verifies the token,
 2. finds the account and the `*.workers.dev` subdomain (creating one if missing),
-3. generates a fresh `UUID` and a secret WebSocket path,
-4. injects them into `worker.js` and uploads it as a Worker,
+3. generates a fresh `UUID`, a secret WebSocket path, and a random neutral worker name,
+4. injects them into the obfuscated `worker.js` and uploads it as a Worker,
 5. enables the `workers.dev` route,
 6. writes the deployment info to `~/.shen-vless/state.json`,
 7. prints ready `vless://` configs (main + early-data + clean-IP variants).
@@ -72,7 +72,7 @@ python3 <this-skill-folder>/deploy.py --token "<CF_API_TOKEN>"   # or pass one
 Options:
 
 - `--account <ACCOUNT_ID>` — pick a specific account when the token sees more than one.
-- `--name vless` — worker script name (change it for multiple workers).
+- `--name <name>` — optional worker script name (default: a random neutral 8-char name; avoid names like `vless` or `shen`).
 - `--json` — machine-readable output.
 - `--save <path>` — where to write configs (default `~/.shen-vless/configs.txt`, chmod 600).
 
@@ -84,20 +84,20 @@ The script prints a block like:
 
 ```
 ✅ Deployed
-   host : shen.<subdomain>.workers.dev
+   host : u1aie9cs.<subdomain>.workers.dev
    uuid : <uuid>
    path : /<secret>
 
-── VLESS configs ─────────────────────────────
-vless://...#SHEN-VLESS
-vless://...#SHEN-VLESS-ED
-vless://...#SHEN-VLESS-104-16-123-96
+── SHΞN™ VLESS configs ───────────────────────
+vless://...#SHΞN™-VLESS
+vless://...#SHΞN™-VLESS-ED
+vless://...#SHΞN™-VLESS-104-16-123-96
 ```
 
 Give the user:
 
-1. the **first** (`SHEN-VLESS`) config — the default to try,
-2. the `ED` config as the second option (early-data),
+1. the **first** (`SHΞN™-VLESS`) config — the default to try,
+2. the `SHΞN™-VLESS-ED` config as the second option (early-data),
 3. the clean-IP variants if the main one doesn't connect in Iran.
 
 Tell them to import the link into `v2rayNG` (Android) or `sing-box` / `Clash`.
@@ -114,6 +114,7 @@ After the first deploy, the user can just say **«کانفیگ بساز»** and 
 | Multiple accounts warning | Re-run with `--account <ID>` from the printed list. |
 | `Warning: could not auto-enable workers.dev` | Enable manually: Dashboard → Workers & Pages → the worker → Settings → `workers.dev`. |
 | Worker deployed but config won't connect | Use the `shen-autoconfig` skill («کانفیگ بساز») so it picks a working path. |
+| `500 error code: 1101` after deploy | Wait 15–20s for Cloudflare rollout before testing. If it persists, the code signature is being blocked: delete the old worker and redeploy with this skill (obfuscated `worker.js` + random name). |
 | Need a fresh UUID/path | Re-run the deployer (overwrites the worker; old links stop working). |
 
 ## 5. Hard truths to tell the user (briefly, once)
@@ -128,7 +129,7 @@ After the first deploy, the user can just say **«کانفیگ بساز»** and 
 ```
 shen-vless/            ← this skill folder (also ~/shen-vless/ in the kit)
   SKILL.md
-  worker.js    VLESS-over-WebSocket Worker (UUID + path injected at deploy)
+  worker.js    obfuscated VLESS-over-WebSocket Worker (UUID + path injected at deploy)
   deploy.py    one-token deployer (stdlib only)
 ~/.shen-vless/
   state.json   host / uuid / path of the last deployment

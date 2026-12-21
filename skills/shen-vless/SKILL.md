@@ -16,7 +16,7 @@ license: "Proprietary - © 2026 SHΞЯVIN™ / SHΞN™. All rights reserved."
 
 **Strategist:** SHΞЯVIN™ · **Brand:** SHΞN™ · **Skill version:** 1.0.0
 
-*One Cloudflare token in, a handful of ready `vless://` configs out.*
+*One Cloudflare token in, two ready `vless://` configs out.*
 
 </div>
 
@@ -33,9 +33,14 @@ Then it runs `deploy.py`, which:
 4. injects them into the obfuscated `worker.js` and uploads it as a Worker,
 5. enables the `workers.dev` route,
 6. writes the deployment info to `~/.shen-vless/state.json`,
-7. prints ready `vless://` configs (main + early-data + clean-IP variants).
+7. prints exactly two ready `vless://` configs on the worker hostname:
+   `SHΞN™-AUTO` (main) and `SHΞN™-AUTO-ED` (early-data).
 
 The user only needs to copy a config into `v2rayNG` / `sing-box` / `Clash` and connect.
+
+**Config policy (always):** make and deliver **only** these two configs, both on the
+worker hostname — `SHΞN™-AUTO` and `SHΞN™-AUTO-ED`. Do **not** generate clean-IP
+variants or any extra IP-based configs. This is the user's preferred working format.
 
 ## 1. Token (auto-detected — ask only if missing)
 
@@ -90,18 +95,17 @@ The script prints a block like:
    path : /<secret>
 
 ── SHΞN™ configs ─────────────────────────────
-vless://...#SHΞN™
-vless://...#SHΞN™-ED
-vless://...#SHΞN™-104-16-123-96
+vless://...#SHΞN™-AUTO
+vless://...#SHΞN™-AUTO-ED
 ```
 
-Give the user:
+Give the user exactly these two configs:
 
-1. the **first** (`SHΞN™`) config — the default to try,
-2. the `SHΞN™-ED` config as the second option (early-data),
-3. the clean-IP variants if the main one doesn't connect in Iran.
+1. the **first** (`SHΞN™-AUTO`) config — the default to try,
+2. the `SHΞN™-AUTO-ED` config as the second option (early-data).
 
-Tell them to import the link into `v2rayNG` (Android) or `sing-box` / `Clash`.
+Do not add clean-IP variants. Tell them to import the links into `v2rayNG`
+(Android) or `sing-box` / `Clash`.
 
 After the first deploy, the user can just say **«کانفیگ بساز»** and the
 `shen-autoconfig` skill will scan the network and pick the best current setup.

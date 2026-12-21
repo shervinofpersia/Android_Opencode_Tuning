@@ -1,6 +1,6 @@
 # SHΞN™ VLESS Worker
 
-‫یک ورکر سبک `VLESS-over-WebSocket` روی `Cloudflare Workers` با اسکیل راه‌انداز یک‌توکنه. کاربر فقط توکن `Cloudflare` می‌دهد؛ اسکیل خودش `UUID`، مسیر مخفی، ساب‌دامین `workers.dev` را می‌سازد، دیپلوی می‌کند و چند کانفیگ آماده تحویل می‌دهد.‬
+‫یک ورکر سبک `VLESS-over-WebSocket` روی `Cloudflare Workers` با اسکیل راه‌انداز یک‌توکنه. کاربر فقط توکن `Cloudflare` می‌دهد؛ اسکیل خودش `UUID`، مسیر مخفی، ساب‌دامین `workers.dev` را می‌سازد، دیپلوی می‌کند و دو کانفیگ آماده تحویل می‌دهد.‬
 
 ## فایل‌ها
 
@@ -41,7 +41,7 @@ python3 ~/shen-vless/deploy.py --token "<CF_API_TOKEN>"
 - ‫`--json` — خروجی ماشین‌خوان.‬
 - ‫`--save <path>` — محل ذخیره‌ی کانفیگ‌ها (پیش‌فرض `~/.shen-vless/configs.txt`).‬
 
-‫خروجی شامل کانفیگ اصلی `SHΞN™`، نسخه‌ی `SHΞN™-ED` (early-data) و چند نسخه با آی‌پی تمیز `Cloudflare` است. لینک را در `v2rayNG`، `sing-box` یا `Clash` اضافه کن.‬
+‫خروجی دقیقاً دو کانفیگ است: `SHΞN™-AUTO` (اصلی) و `SHΞN™-AUTO-ED` (early-data)؛ هر دو روی دامنه‌ی خود ورکر. نسخه‌ی آی‌پی تمیز تولید نمی‌شود. لینک را در `v2rayNG`، `sing-box` یا `Clash` اضافه کن.‬
 
 ## محدودیت‌های واقعی
 

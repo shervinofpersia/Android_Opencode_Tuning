@@ -2,8 +2,9 @@
 """SHΞN™ smart autoconfig.
 
 Reads ~/shen-vless/state.json, probes the live network at this moment
-(DNS, TCP, TLS, WebSocket upgrade, alternate ports) and builds the config
-that should actually work from this network right now.
+(DNS, TCP, TLS, WebSocket upgrade, alternate ports) and builds exactly two
+domain-based configs on the worker hostname: `SHΞN™-AUTO` and
+`SHΞN™-AUTO-ED`. Clean-IP variants are not generated.
 
 Usage:
     python3 probe.py [--state state.json] [--timeout 4] [--json]
@@ -25,16 +26,6 @@ from urllib.parse import quote
 HERE = pathlib.Path(__file__).resolve().parent
 SHEN_HOME = pathlib.Path(os.environ.get("SHEN_HOME") or (pathlib.Path.home() / ".shen-vless"))
 DEFAULT_STATE = SHEN_HOME / "state.json"
-
-CLEAN_IPS = [
-    "104.17.0.1",
-    "104.18.0.1",
-    "104.19.0.1",
-    "172.67.203.220",
-    "188.114.96.1",
-    "188.114.97.1",
-    "104.21.0.1",
-]
 
 CF_PORTS = [443, 2053, 2083, 2087, 2096, 8443]
 
@@ -162,15 +153,7 @@ def choose_plan(state, timeout=4.0):
     dns_ips = dns["ips"] if dns["ok"] else []
     good_dns = [ip for ip in dns_ips if is_cf_ip(ip)]
 
-    candidates = []  # (kind, ip)
-    seen = set()
-    for ip in good_dns[:2]:
-        candidates.append(("dns", ip))
-        seen.add(ip)
-    for ip in CLEAN_IPS:
-        if ip not in seen:
-            candidates.append(("clean", ip))
-            seen.add(ip)
+    candidates = [("dns", ip) for ip in good_dns[:2]]
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
@@ -188,34 +171,15 @@ def choose_plan(state, timeout=4.0):
     ok.sort(key=lambda r: r["ms"])
 
     direct_ok = any(r["kind"] == "dns" for r in ok)
-    best_dns = next((r for r in ok if r["kind"] == "dns"), None)
-    best_clean = next((r for r in ok if r["kind"] == "clean"), None)
+    best = next((r for r in ok if r["kind"] == "dns"), None)
 
+    # Policy: deliver ONLY the two domain-based configs (main + early-data),
+    # both on the worker hostname. Never emit clean-IP config variants.
     configs = []
-    clean_ok = [r for r in ok if r["kind"] == "clean"]
     if direct_ok:
-        best = best_dns
         configs.append(make_config(host, 443, host, uid, path, frag="SHΞN™-AUTO"))
         configs.append(make_config(host, 443, host, uid, path, ed=True,
                                    frag="SHΞN™-AUTO-ED"))
-        if clean_ok:
-            configs.append(make_config(clean_ok[0]["ip"], 443, host, uid, path,
-                                       frag="SHΞN™-AUTO-IP"))
-            if len(clean_ok) > 1:
-                configs.append(make_config(clean_ok[1]["ip"], 443, host, uid, path,
-                                           frag="SHΞN™-AUTO-IP2"))
-    elif best_clean:
-        best = best_clean
-        configs.append(make_config(best_clean["ip"], 443, host, uid, path,
-                                   frag="SHΞN™-AUTO-IP"))
-        for r in clean_ok:
-            if r["ip"] != best_clean["ip"]:
-                configs.append(make_config(r["ip"], 443, host, uid, path,
-                                           frag="SHΞN™-AUTO-IP2"))
-                if len(configs) >= 3:
-                    break
-    else:
-        best = None
 
     port_map = []
     if best:
@@ -274,14 +238,15 @@ def render(res):
             lines.append("     Use a custom domain on Cloudflare, or a different Cloudflare account.")
         elif not d["dns"]["ok"] or not d["dns_looks_clean"]:
             lines.append("  -> DNS for the worker host looks blocked/polluted.")
-            lines.append("     Try the clean-IP configs later, or use a custom domain.")
+            lines.append("     Only domain-based configs are generated; use a custom domain on Cloudflare.")
         else:
             lines.append("  -> TLS/WebSocket handshake never succeeded (SNI may be blocked).")
-            lines.append("     A custom domain on Cloudflare, or WARP/VPS, is needed on this network.")
+            lines.append("     Only domain-based configs are generated; a custom domain on Cloudflare,")
+            lines.append("     or WARP/VPS, is needed on this network.")
         return "\n".join(lines)
 
     lines.append("")
-    lines.append("── SHΞN™ selected configs (best first) ───────")
+    lines.append("── SHΞN™ selected configs (main + early-data) ─")
     lines.extend(res["configs"])
     lines.append("──────────────────────────────────────────────")
     return "\n".join(lines)

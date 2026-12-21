@@ -28,8 +28,8 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 | [`portable-android-build`](skills/portable-android-build/) | **Skill** | ساخت کامل اپ اندروید (Kotlin + Jetpack Compose) بدون Android Studio و بدون SDK؛ کامپایل، امضا و انتشار APK با GitHub Actions |
 | [`keybank`](setups/keybank/) | **Setup + Skill** | بانک کلید گردشی برای OpenCode؛ چرخش خودکار بین چند کلید API وقتی سرویس محدودیت (429/401) می‌دهد |
 | [`rtl-chat`](setups/rtl-chat/) | **Setup** | رفع به‌هم‌ریختگی نوشتار فارسی با کد و واژه‌ی انگلیسی در چت؛ نصب قاعده‌ی سراسری در `AGENTS.md` + بسته‌ی راهنمای قابل اشتراک |
-| [`shen-vless`](setups/shen-vless/) | **Setup + Skill** | ورکر `VLESS-over-WebSocket` روی `Cloudflare Workers` با یک توکن؛ اسکیل دیپلوی + اسکیل «کانفیگ بساز» که شبکه را همان لحظه اسکن می‌کند |
-| [`shen-autoconfig`](skills/shen-autoconfig/) | **Skill** | اسکن زنده‌ی شبکه (`DNS`/`TCP`/`TLS`/`WebSocket`/پورت‌ها) و ساخت کانفیگی که همین حالا روی این شبکه جواب می‌دهد |
+| [`shen-vless`](setups/shen-vless/) | **Setup + Skill** | ورکر `VLESS-over-WebSocket` روی `Cloudflare Workers` با یک توکن؛ اسکیل دیپلوی + اسکیل «کانفیگ بساز» که دو کانفیگ دامنه‌محور (`SHΞN™-AUTO` و `SHΞN™-AUTO-ED`) تحویل می‌دهد |
+| [`shen-autoconfig`](skills/shen-autoconfig/) | **Skill** | اسکن زنده‌ی شبکه (`DNS`/`TCP`/`TLS`/`WebSocket`/پورت‌ها) و ساخت همان دو کانفیگ روی دامنه‌ی ورکر؛ بدون آی‌پی تمیز |
 
 ---
 
@@ -91,7 +91,7 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 
 ## ⚡ shen-vless — ورکر VLESS روی Cloudflare Workers
 
-یک ورکر سبک `VLESS-over-WebSocket` به‌همراه اسکیل هوشمند. کاربر فقط توکن `Cloudflare` می‌دهد و می‌گوید «کانفیگ بساز»؛ اسکیل ورکر را روی حساب خودش دیپلوی می‌کند و چند کانفیگ `vless://` تحویل می‌دهد. بارهای بعد، اسکیل `shen-autoconfig` همان لحظه شبکه را اسکن می‌کند (`DNS`، `TCP`، `TLS`، ارتقای `WebSocket` و پورت‌ها) و کانفیگ متناسب با وضعیت فعلی را می‌سازد — دامنه یا `IP` تمیز، پورت مناسب و نسخه‌ی `ED`. اگر هیچ مسیری جواب ندهد، علت را صادقانه گزارش می‌کند.
+یک ورکر سبک `VLESS-over-WebSocket` به‌همراه اسکیل هوشمند. کاربر فقط توکن `Cloudflare` می‌دهد و می‌گوید «کانفیگ بساز»؛ اسکیل ورکر را روی حساب خودش دیپلوی می‌کند و دقیقاً دو کانفیگ `vless://` روی دامنه‌ی ورکر تحویل می‌دهد: `SHΞN™-AUTO` و `SHΞN™-AUTO-ED`. خروجی پیش‌فرض از آمریکا (`aws:us-east-1`) است. بارهای بعد، اسکیل `shen-autoconfig` همان لحظه شبکه را اسکن می‌کند (`DNS`، `TCP`، `TLS`، ارتقای `WebSocket` و پورت‌ها) و اگر مسیر دامنه جواب بدهد همان دو کانفیگ را می‌سازد؛ آی‌پی تمیز تولید نمی‌شود. اگر مسیر دامنه جواب ندهد، علت را صادقانه گزارش می‌کند.
 
 **نصب (یک خط — هر دو اسکیل با هم):**
 
@@ -145,8 +145,8 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 | [`portable-android-build`](skills/portable-android-build/) | Skill | Full Android app pipeline (Kotlin + Compose) with no local SDK: push via the GitHub API, build signed release APKs on GitHub Actions, publish versioned GitHub Releases |
 | [`keybank`](setups/keybank/) | Setup + Skill | Local rotating API key-bank for OpenCode — automatic failover on 429/401/402/403/5xx with real SSE streaming and per-(key, model) cooldown |
 | [`rtl-chat`](setups/rtl-chat/) | Setup | Fixes mixed Persian/English and code rendering in OpenCode chat via a global `AGENTS.md` writing rule (Unicode RLE/PDF) + a shareable guide |
-| [`shen-vless`](setups/shen-vless/) | Setup + Skill | VLESS-over-WebSocket Worker on Cloudflare Workers with one token; deploy skill + a "make config" skill that scans the live network |
-| [`shen-autoconfig`](skills/shen-autoconfig/) | Skill | Live scan (DNS/TCP/TLS/WebSocket/ports) that builds the config which works on this network right now |
+| [`shen-vless`](setups/shen-vless/) | Setup + Skill | VLESS-over-WebSocket Worker on Cloudflare Workers with one token; deploy skill + a "make config" skill that delivers two domain-based configs (main + ED) |
+| [`shen-autoconfig`](skills/shen-autoconfig/) | Skill | Live scan (DNS/TCP/TLS/WebSocket/ports) that validates the worker hostname path and builds `SHΞN™-AUTO` + `SHΞN™-AUTO-ED` only |
 
 **Install options for skills:** `--claude` (install to `~/.claude/skills`, read by Claude Code and OpenCode), `--project` (install to `./.opencode/skills`). Setup items forward their own options (e.g. `--yes`).
 

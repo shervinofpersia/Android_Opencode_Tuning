@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """SHΞN™ Worker — one-token deployer.
 
-Deploys worker.js to the user's own Cloudflare account and prints ready VLESS
-configs. Finds the Cloudflare API token automatically (env, ~/.shen-vless/token,
+Deploys worker.js to the user's own Cloudflare account and prints exactly two
+ready VLESS configs: `SHΞN™-AUTO` and `SHΞN™-AUTO-ED`, both on the worker
+hostname. Finds the Cloudflare API token automatically (env, ~/.shen-vless/token,
 ~/.config/terminux/config.json); pass --token only if none is stored.
 
 Usage:
     python3 deploy.py [--token <CF_API_TOKEN>] [--account <ACCOUNT_ID>]
-                      [--name <random>] [--save configs.txt] [--json]
+                      [--name <random>] [--region aws:us-east-1]
+                      [--save configs.txt] [--json]
 """
 
 import argparse
@@ -26,16 +28,6 @@ from urllib.parse import quote
 API = "https://api.cloudflare.com/client/v4"
 HERE = pathlib.Path(__file__).resolve().parent
 SHEN_HOME = pathlib.Path(os.environ.get("SHEN_HOME") or (pathlib.Path.home() / ".shen-vless"))
-
-CLEAN_IPS = [
-    "104.17.0.1",
-    "104.18.0.1",
-    "104.19.0.1",
-    "172.67.203.220",
-    "188.114.96.1",
-    "188.114.97.1",
-]
-
 
 def api(token, method, path, body=None, raw=None, content_type=None):
     url = API + path
@@ -197,25 +189,15 @@ def build_configs(uid, ws_token, host):
         f"?encryption=none&security=tls&sni={host}&fp=chrome"
         f"&type=ws&host={host}&path={path_enc}&alpn=http%2F1.1"
     )
-    frag = quote("SHΞN™")
-    configs = [base + "#" + frag]
+    configs = [base + "#" + quote("SHΞN™-AUTO")]
 
     ed_path = quote("/" + ws_token, safe="") + "%3Fed%3D2048"
     configs.append(
         f"vless://{uid}@{host}:443"
         f"?encryption=none&security=tls&sni={host}&fp=chrome"
         f"&type=ws&host={host}&path={ed_path}&alpn=http%2F1.1"
-        f"#{quote('SHΞN™-ED')}"
+        f"#{quote('SHΞN™-AUTO-ED')}"
     )
-
-    for ip in CLEAN_IPS:
-        tag = quote("SHΞN™-" + ip.replace(".", "-"))
-        configs.append(
-            f"vless://{uid}@{ip}:443"
-            f"?encryption=none&security=tls&sni={host}&fp=chrome"
-            f"&type=ws&host={host}&path={path_enc}&alpn=http%2F1.1"
-            f"#{tag}"
-        )
     return configs
 
 

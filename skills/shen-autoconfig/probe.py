@@ -140,7 +140,9 @@ def scan_port_map(ip, host, path, timeout=4.0):
         for fut in concurrent.futures.as_completed(futs):
             p = futs[fut]
             res[p] = fut.result()
-    return [p for p in CF_PORTS if res.get(p, {}).get("ok")]
+    ok = [res[p] for p in CF_PORTS if res.get(p, {}).get("ok")]
+    ok.sort(key=lambda r: r["ms"])
+    return ok
 
 
 def choose_plan(state, timeout=4.0):
@@ -152,46 +154,44 @@ def choose_plan(state, timeout=4.0):
     dns = resolve(host)
     dns_ips = dns["ips"] if dns["ok"] else []
     good_dns = [ip for ip in dns_ips if is_cf_ip(ip)]
-
-    candidates = [("dns", ip) for ip in good_dns[:2]]
+    v4 = [ip for ip in good_dns if ":" not in ip]
+    probe_ip = (v4 or good_dns or [None])[0]
 
     results = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
-        futs = {
-            ex.submit(probe_ws, ip, 443, host, path, timeout): (kind, ip)
-            for kind, ip in candidates
-        }
-        for fut in concurrent.futures.as_completed(futs):
-            kind, ip = futs[fut]
-            r = fut.result()
-            r["kind"] = kind
-            results.append(r)
-
-    ok = [r for r in results if r["ok"]]
-    ok.sort(key=lambda r: r["ms"])
-
-    direct_ok = any(r["kind"] == "dns" for r in ok)
-    best = next((r for r in ok if r["kind"] == "dns"), None)
+    port_map = []
+    if probe_ip:
+        results = [probe_ws(probe_ip, 443, host, path, timeout)]
+        results[0]["kind"] = "dns"
+        # Every Cloudflare port is a candidate; the shipped config uses the winner.
+        port_map = scan_port_map(probe_ip, host, path, timeout)
 
     # Policy: deliver ONLY the two domain-based configs (main + early-data),
     # both on the worker hostname. Never emit clean-IP config variants.
     configs = []
-    if direct_ok:
-        configs.append(make_config(host, 443, host, uid, path, frag="SHΞN™-AUTO"))
-        configs.append(make_config(host, 443, host, uid, path, ed=True,
-                                   frag="SHΞN™-AUTO-ED"))
-
-    port_map = []
-    if best:
-        port_map = scan_port_map(best["ip"], host, path, timeout)
+    chosen = port_map[0] if port_map else None
+    verified = False
+    if chosen:
+        # Final gate: re-probe exactly what will be emitted, plain and early-data.
+        plain = probe_ws(probe_ip, chosen["port"], host, path, timeout)
+        ed = probe_ws(probe_ip, chosen["port"], host, path + "?ed=2048", timeout)
+        verified = plain["ok"] and ed["ok"]
+        if verified:
+            configs = [
+                make_config(host, chosen["port"], host, uid, path, frag="SHΞN™-AUTO"),
+                make_config(host, chosen["port"], host, uid, path, ed=True,
+                            frag="SHΞN™-AUTO-ED"),
+            ]
 
     diagnosis = {
         "baseline_tcp": baseline,
         "dns": dns,
         "dns_looks_clean": bool(good_dns),
         "results": sorted(results, key=lambda r: (not r["ok"], r["ms"] or 1e9)),
-        "direct_ok": direct_ok,
-        "open_ports_on_best": port_map,
+        "direct_ok": bool(chosen),
+        "verified": verified,
+        "chosen_port": chosen["port"] if chosen else None,
+        "chosen_ms": chosen["ms"] if chosen else None,
+        "open_ports_on_best": [r["port"] for r in port_map],
         "blocked_by_cloudflare": any(r.get("blocked") for r in results),
     }
     return {"ok": bool(configs), "configs": configs, "diagnosis": diagnosis}
@@ -224,6 +224,9 @@ def render(res):
         lines.append("  " + detail)
     if d["open_ports_on_best"]:
         lines.append("open ws ports: " + ", ".join(str(p) for p in d["open_ports_on_best"]))
+    if d.get("chosen_port"):
+        lines.append(f"chosen port  : {d['chosen_port']} ({d.get('chosen_ms')}ms)  "
+                     f"{'re-verified 101' if d.get('verified') else 're-verify FAILED'}")
     lines.append("──────────────────────────────────────────────")
 
     if not res["ok"]:
@@ -240,7 +243,8 @@ def render(res):
             lines.append("  -> DNS for the worker host looks blocked/polluted.")
             lines.append("     Only domain-based configs are generated; use a custom domain on Cloudflare.")
         else:
-            lines.append("  -> TLS/WebSocket handshake never succeeded (SNI may be blocked).")
+            lines.append("  -> TLS/WebSocket handshake never succeeded on any Cloudflare port")
+            lines.append("     (443, 2053, 2083, 2087, 2096, 8443); SNI looks blocked.")
             lines.append("     Only domain-based configs are generated; a custom domain on Cloudflare,")
             lines.append("     or WARP/VPS, is needed on this network.")
         return "\n".join(lines)

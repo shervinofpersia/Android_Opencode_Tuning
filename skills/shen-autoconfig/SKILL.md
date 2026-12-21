@@ -39,19 +39,29 @@ Do **not** generate clean-IP or other IP-based variants. All labels use the
 ## 1. What it does
 
 1. Reads `~/.shen-vless/state.json` (host, uuid, path of the deployed worker).
-2. Probes the user's **current network** right now:
+2. Probes the network of the machine it runs on right now:
    - TCP baseline (`1.1.1.1:443`),
    - DNS lookup of the worker host (detects blocked/polluted DNS),
-   - TCP + TLS handshake + real WebSocket upgrade to the worker
-     over the worker hostname's IPs,
-   - latency of each path, and which Cloudflare ports answer `101`.
+   - TCP + TLS handshake + real WebSocket upgrade to the worker over the
+     worker hostname's IPs, across **all** Cloudflare ports
+     (`443, 2053, 2083, 2087, 2096, 8443`),
+   - latency of each port, and which ones answer `101`.
 3. Builds the configs:
-   - if the worker hostname path succeeds, builds exactly two domain-based
-     configs: `SHΞN™-AUTO` (main) and `SHΞN™-AUTO-ED` (early-data),
-   - never builds clean-IP variants; if the hostname path fails, reports no
-     working path.
+   - picks the fastest port that returned `101`,
+   - **re-probes that exact port twice** — plain path and early-data path
+     (`?ed=2048`) — before emitting anything; if either re-probe fails, no
+     config is emitted,
+   - builds exactly two domain-based configs on that port: `SHΞN™-AUTO` (main)
+     and `SHΞN™-AUTO-ED` (early-data),
+   - never builds clean-IP variants; if no port works, reports no working path.
 4. Prints the scan result and the two ordered `vless://` configs, and saves them
    to `~/.shen-vless/configs.txt` (chmod 600).
+
+**Scope limit — tell the user if it matters:** this probe tests the network of the
+machine running it (the operator's phone/host). It cannot see an end subscriber's
+ISP. To test a subscriber's network, run `probe.py` on their device or use a
+port/SNI-bypass matrix. Never claim a subscriber's connection was tested when it
+was not.
 
 ## 2. Run it
 

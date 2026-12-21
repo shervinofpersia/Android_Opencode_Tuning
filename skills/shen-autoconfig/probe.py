@@ -196,7 +196,7 @@ def choose_plan(state, timeout=4.0):
     if direct_ok:
         best = best_dns
         configs.append(make_config(host, 443, host, uid, path, frag="SHΞN™-AUTO"))
-        configs.append(make_config(best["ip"], 443, host, uid, path,
+        configs.append(make_config(best["ip"], 443, host, uid, path, ed=True,
                                    frag="SHΞN™-AUTO-ED"))
         if best_clean and best_clean["ip"] != best["ip"]:
             configs.append(make_config(best_clean["ip"], 443, host, uid, path,

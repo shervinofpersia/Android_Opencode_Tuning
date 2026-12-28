@@ -11,7 +11,7 @@
 ## نصب (یک خط)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- rtl-chat
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- rtl-chat
 ```
 
 یا اگر پوشه‌ی کامل را داری:
@@ -43,7 +43,7 @@ bash install.sh
 یا فقط همین دستور نصب را بده:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/refs/heads/main/install.sh | bash -s -- rtl-chat
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/refs/heads/main/install.sh | bash -s -- rtl-chat
 ```
 
 ## حذف

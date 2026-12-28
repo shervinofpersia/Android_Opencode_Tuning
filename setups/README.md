@@ -13,7 +13,7 @@
 ## نصب
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- <id> [گزینه‌های ستاپ]
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- <id> [گزینه‌های ستاپ]
 ```
 
 ## ستاپ‌های فعلی

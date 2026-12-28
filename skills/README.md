@@ -12,7 +12,7 @@
 ## نصب
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- <id> [--claude|--project]
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- <id> [--claude|--project]
 ```
 
 - پیش‌فرض: `~/.config/opencode/skills/<id>/`
@@ -29,3 +29,4 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 | [`keybank`](keybank/) | نصب و کار با بانک کلید گردشی OpenCode (ستاپ کامل در [`setups/keybank`](../setups/keybank/)) |
 | [`shen-vless`](shen-vless/) | دیپلوی یک‌توکنه‌ی ورکر `VLESS` روی `Cloudflare Workers` (ستاپ کامل در [`setups/shen-vless`](../setups/shen-vless/)) |
 | [`shen-autoconfig`](shen-autoconfig/) | «کانفیگ بساز»: اسکن زنده‌ی شبکه + ساخت کانفیگ متناسب با وضعیت فعلی |
+| [`shen-voice-line-bypass`](shen-voice-line-bypass/) | ☬Exclusive SHΞN™ made — SHΞN™ Voice Line Bypass: injects Gemini 3.8 Live with tool calling into OpenCode Android; bypasses GPT Live / xAI lane; English source, Persian replies |

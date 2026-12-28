@@ -5,7 +5,7 @@
 ## نصب (یک خط)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
 ```
 
 ‫این دستور هر دو اسکیل `shen-vless` و `shen-autoconfig` را در `~/.config/opencode/skills/` نصب می‌کند. برای نصب تکی هر اسکیل:‬
@@ -22,7 +22,7 @@ bash install.sh shen-autoconfig
 ‫اگر ورکر را قبلاً ساخته‌ای و کاربرت از قبل یک لینک `vless://` گرفته، فقط همین یک خط نصب را به او بده:‬
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
 ```
 
 ‫بعد در یک سشن تازه بگوید **«کانفیگ بساز»**. چون هنوز `state.json` ندارد، اسکیل از او می‌خواهد لینک `vless://` فعلی‌اش را یک‌بار پیست کند؛ از همان ورکر را می‌شناسد (`host`، `uuid`، `path`)، `state.json` را با `chmod 600` می‌سازد و بلافاصله شبکه‌ی خودش را تست می‌کند: سریع‌ترین پورت سالم `Cloudflare` را انتخاب و دوباره تایید می‌کند و دو کانفیگ `SHΞN™-AUTO` و `SHΞN™-AUTO-ED` را می‌دهد. بارهای بعد دیگر چیزی نمی‌پرسد. اگر هیچ مسیری جواب نداد، علت گزارش می‌شود و کانفیگ تست‌نشده داده نمی‌شود.‬

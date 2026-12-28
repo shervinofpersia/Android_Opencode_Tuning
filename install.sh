@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SHΞN™ · Android OpenCode Tuning — master installer
 #
-#   curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh \
+#   curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh \
 #     | bash -s -- <item-id> [options]
 #
 # Every item in this repo installs through this one script. The item id is the
@@ -16,10 +16,10 @@
 # Setup options: anything else is passed to the item's own install.sh
 #                (e.g. --yes, --no-cron).
 #
-# Catalog & docs: https://github.com/wedontstay/Android_Opencode_Tuning
+# Catalog & docs: https://github.com/shervinofpersia/Android_Opencode_Tuning
 set -eu
 
-REPO="wedontstay/Android_Opencode_Tuning"
+REPO="shervinofpersia/Android_Opencode_Tuning"
 BRANCH="${SHEN_TUNING_BRANCH:-main}"
 RAW="https://raw.githubusercontent.com/$REPO/$BRANCH"
 ARCHIVE="https://codeload.github.com/$REPO/tar.gz/refs/heads/$BRANCH"
@@ -34,12 +34,13 @@ SHΞN™ Android OpenCode Tuning — installer
 Usage:
   bash install.sh <item-id> [options]
 
-Items (full catalog: https://github.com/wedontstay/Android_Opencode_Tuning):
+Items (full catalog: https://github.com/shervinofpersia/Android_Opencode_Tuning):
   portable-android-build   skill: build signed Android APKs via GitHub Actions
   keybank                  setup + skill: rotating API key-bank for OpenCode
   rtl-chat                 setup: fix mixed Persian/English chat rendering (global AGENTS.md rule)
   shen-vless               setup + skill: one-token VLESS Worker on Cloudflare Workers (+ shen-autoconfig)
   shen-autoconfig          skill: "make config" — live network scan + adaptive VLESS config
+  shen-voice-line-bypass   skill: ☬Exclusive SHΞN™ made — SHΞN™ Voice Line Bypass: Gemini 3.8 Live + tool calling for OpenCode Android
 
 Skill options:
   --claude       install to ~/.claude/skills (Claude Code + OpenCode)

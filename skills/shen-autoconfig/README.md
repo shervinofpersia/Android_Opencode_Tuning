@@ -5,7 +5,7 @@
 ## نصب
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-autoconfig
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-autoconfig
 ```
 
 ‫برای اینکه دیپلوی اولیه هم نصب شود، در عوض از `bash install.sh shen-vless` استفاده کن که هر دو را نصب می‌کند.‬

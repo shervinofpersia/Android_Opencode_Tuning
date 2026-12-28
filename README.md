@@ -13,11 +13,12 @@ Strategist: **SHΞЯVIN™**  ·  Brand: **SHΞN™**
 هر آیتم این ریپو **مستقل** است و لینک جداگانه دارد. هر کدام را خواستید، با **یک خط دستور** نصب کنید:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- <item-id>
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- <item-id>
 ```
 
 > © 2026 SHΞЯVIN™ — SHΞN™. All rights reserved.
 > ابزارها و اسکیل‌ها برای استفاده‌ی شخصی آزادند؛ بازنشر، فروش یا حذف امضای سازنده مجاز نیست.
+> Trademarks / brands: **SHΞN™**, **SHΞЯVIN™**, **☬Exclusive SHΞN™ made** — see [LICENSE](LICENSE).
 
 ---
 
@@ -30,6 +31,7 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 | [`rtl-chat`](setups/rtl-chat/) | **Setup** | رفع به‌هم‌ریختگی نوشتار فارسی با کد و واژه‌ی انگلیسی در چت؛ نصب قاعده‌ی سراسری در `AGENTS.md` + بسته‌ی راهنمای قابل اشتراک |
 | [`shen-vless`](setups/shen-vless/) | **Setup + Skill** | ورکر `VLESS-over-WebSocket` روی `Cloudflare Workers` با یک توکن؛ اسکیل دیپلوی + اسکیل «کانفیگ بساز» که دو کانفیگ دامنه‌محور (`SHΞN™-AUTO` و `SHΞN™-AUTO-ED`) تحویل می‌دهد |
 | [`shen-autoconfig`](skills/shen-autoconfig/) | **Skill** | اسکن زنده‌ی شبکه (`DNS`/`TCP`/`TLS`/`WebSocket`/پورت‌ها) و ساخت همان دو کانفیگ روی دامنه‌ی ورکر؛ بدون آی‌پی تمیز |
+| [`shen-voice-line-bypass`](skills/shen-voice-line-bypass/) | **Skill** | ☬Exclusive SHΞN™ made — **SHΞN™ Voice Line Bypass**؛ بایپس مسیر اصلی Voice Call اوپن‌کد از GPT Live و xAI و تزریق Gemini 3.8 Live همراه با Tool Calling فعال؛ سورس انگلیسی و مکاتبه فارسی |
 
 ---
 
@@ -40,19 +42,19 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 **نصب برای OpenCode** (در `~/.config/opencode/skills/`):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- portable-android-build
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- portable-android-build
 ```
 
 **نصب برای Claude Code** (در `~/.claude/skills/` — OpenCode هم همین مسیر را می‌خواند):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- portable-android-build --claude
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- portable-android-build --claude
 ```
 
 **نصب فقط برای یک پروژه** (در `./.opencode/skills/`):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- portable-android-build --project
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- portable-android-build --project
 ```
 
 پیش‌نیازها: `python3` و یک توکن GitHub (با مجوز `repo` + `workflow`). بعد از نصب، در یک سشن جدید به ایجنت بگویید: *«یک اپ اندروید بساز…»* — اسکیل خودش فعال می‌شود.
@@ -68,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 **نصب (یک خط):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- keybank --yes
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- keybank --yes
 ```
 
 📄 [راهنمای کامل](setups/keybank/README.md) · [SKILL.md](skills/keybank/SKILL.md)
@@ -82,7 +84,7 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 **نصب (یک خط):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- rtl-chat
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- rtl-chat
 ```
 
 📄 [راهنمای کامل](setups/rtl-chat/README.md) · [بسته‌ی قابل اشتراک](setups/rtl-chat/RTL-CHAT-PACK.md)
@@ -96,18 +98,34 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 **نصب (یک خط — هر دو اسکیل با هم):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
 ```
 
 ‫**برای کاربری که از قبل کانفیگ گرفته:** همین یک خط نصب کافی است — هیچ `uuid` یا مسیری لازم نیست داخل دستور بگذاری:‬
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-vless
 ```
 
 ‫بعد کاربر در یک سشن تازه می‌گوید «کانفیگ بساز». بار اول، اسکیل اگر `state.json` را پیدا نکند، از او می‌خواهد همان لینک `vless://` فعلی‌اش را یک‌بار پیست کند؛ از همان، ورکر را می‌شناسد، `state.json` را می‌سازد و تست شبکه‌ی خودش را انجام می‌دهد. بارهای بعد دیگر چیزی نمی‌پرسد.‬
 
 📄 [راهنمای کامل](setups/shen-vless/README.md) · [SKILL.md دیپلوی](skills/shen-vless/SKILL.md) · [SKILL.md اتوکانفیگ](skills/shen-autoconfig/SKILL.md)
+
+---
+
+## 🎙 shen-voice-line-bypass — SHΞN™ Voice Line Bypass
+
+‫☬Exclusive SHΞN™ made — **SHΞN™ Voice Line Bypass** یک Gateway محلی روی `127.0.0.1:28571` جلوی سرور OpenCode روی `127.0.0.1:28570` می‌سازد و مسیر اصلی Voice Call اپ OpenCode اندروید را از `GPT Live` و `xAI` دور می‌زند و `Gemini 3.8 Live` را با **Tool Calling فعال** (`delegate` و `end_voice_session`) تزریق می‌کند. توکن یک‌بارمصرف Gemini با دستور سیستم، صدا و ابزارها داخل خودش ساخته می‌شود تا مسیر محدود Gemini Live واقعاً ابزارها را ببیند.‬
+
+‫فقط به کلید `Gemini API` نیاز دارد؛ هیچ کلید OpenAI یا xAI نمی‌خواهد. به هیچ پلاگین کنترل گوشی وابسته نیست و مراحل اپ را دستی و به فارسی راهنمایی می‌کند. اگر گوگل مستقیم در دسترس نباشد، رله خصوصی `Cloudflare Worker` را خودکار و با اطلاعات موجود Cloudflare می‌سازد؛ پیشنهاد یا ساخت کانفیگ VPN/VLESS در این اسکیل وجود ندارد و ارتباط از شبکه‌ی سالم فعلی دستگاه یا رله‌ی خصوصی برقرار می‌شود. سورس، اسکریپت‌ها و مستندات انگلیسی هستند و اسکیل موظف است با کاربر فارسی صحبت کند.‬
+
+**نصب (یک خط):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-voice-line-bypass
+```
+
+📄 [صفحه‌ی اسکیل](skills/shen-voice-line-bypass/README.md) · [SKILL.md](skills/shen-voice-line-bypass/SKILL.md) · [HANDOFF.md](skills/shen-voice-line-bypass/HANDOFF.md)
 
 ---
 
@@ -133,8 +151,8 @@ Android_Opencode_Tuning/
 1. پوشه (یا فایل) را با یک **id یکتای kebab-case** در دسته‌ی درست بسازید: `skills/<id>/SKILL.md` یا `setups/<id>/install.sh`.
 2. برای اسکیل، در frontmatter فیلدهای `name` و `description` را بنویسید (OpenCode اسکیل را از روی `description` به ایجنت معرفی می‌کند).
 3. برای ستاپ، `install.sh` باید **idempotent** باشد (اجرای دوباره امن باشد).
-4. یک `README.md` کوتاه فارسی داخل پوشه‌ی آیتم بگذارید و سطر آن را به جدول «فهرست» بالا اضافه کنید.
-5. لینک اختصاصی آیتم همین‌جا ثبت می‌شود: `https://github.com/wedontstay/Android_Opencode_Tuning/tree/main/skills/<id>`
+4. یک `README.md` کوتاه داخل پوشه‌ی آیتم بگذارید (برای اسکیل‌های جدید انگلیسی) و سطر آن را به جدول «فهرست» بالا اضافه کنید.
+5. لینک اختصاصی آیتم همین‌جا ثبت می‌شود: `https://github.com/shervinofpersia/Android_Opencode_Tuning/tree/main/skills/<id>`
 
 نصاب عمومی (`install.sh`) ابتدا `setups/<id>/install.sh` را می‌گردد (نصب کامل)، و اگر نبود `skills/<id>/SKILL.md` را نصب می‌کند — پس یک آیتم می‌تواند هم ستاپ داشته باشد و هم اسکیل، بدون تداخل.
 
@@ -145,7 +163,7 @@ Android_Opencode_Tuning/
 **SHΞN™ Android OpenCode Tuning** is a curated hub of skills, setups and strategies for running OpenCode on Android/Termux — no PC, no Android Studio required. Every item is independent and installs with one line:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/main/install.sh | bash -s -- <item-id>
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- <item-id>
 ```
 
 | Item | Type | What it does |
@@ -155,6 +173,31 @@ curl -fsSL https://raw.githubusercontent.com/wedontstay/Android_Opencode_Tuning/
 | [`rtl-chat`](setups/rtl-chat/) | Setup | Fixes mixed Persian/English and code rendering in OpenCode chat via a global `AGENTS.md` writing rule (Unicode RLE/PDF) + a shareable guide |
 | [`shen-vless`](setups/shen-vless/) | Setup + Skill | VLESS-over-WebSocket Worker on Cloudflare Workers with one token; deploy skill + a "make config" skill that delivers two domain-based configs (main + ED) |
 | [`shen-autoconfig`](skills/shen-autoconfig/) | Skill | Live scan (DNS/TCP/TLS/WebSocket/ports) that validates the worker hostname path and builds `SHΞN™-AUTO` + `SHΞN™-AUTO-ED` only |
+| [`shen-voice-line-bypass`](skills/shen-voice-line-bypass/) | Skill | **☬Exclusive SHΞN™ made — SHΞN™ Voice Line Bypass**: bypasses the stock OpenCode Android voice lane (GPT Live / xAI) and injects **Gemini 3.8 Live** with **tool calling active** (`delegate` + `end_voice_session`); English source, Persian conversation, no phone-control plugin or VPN-config dependency |
+
+### SHΞN™ Voice Line Bypass
+
+**☬Exclusive SHΞN™ made — SHΞN™ Voice Line Bypass** adds a transparent local
+gateway (`127.0.0.1:28571`) in front of the OpenCode server (`127.0.0.1:28570`) and
+injects a native **Gemini 3.8 Live** Server Voice provider into the OpenCode Android
+app. Voice calls bypass the stock **GPT Live / xAI** lanes; no OpenAI or xAI key is
+needed. Each ephemeral Gemini token carries the full setup with **tool calling active**
+(`delegate` and `end_voice_session`). The skill asks only for the Gemini API key,
+auto-deploys a private Cloudflare Worker relay if direct Google access is blocked,
+works without any phone-control plugin, and guides the user manually in Persian while
+keeping its source and docs in English.
+
+**Tags:** `SHΞN™` · `Voice Line Bypass` · `Gemini 3.8 Live` · `Gemini Live` ·
+`OpenCode Android` · `Server Voice` · `Tool Calling` · `GPT Live bypass` ·
+`xAI bypass` · `Local Gateway` · `Cloudflare Worker relay` · `Termux` · `International source`
+
+**Install:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tuning/main/install.sh | bash -s -- shen-voice-line-bypass
+```
+
+📄 [Skill page](skills/shen-voice-line-bypass/README.md) · [SKILL.md](skills/shen-voice-line-bypass/SKILL.md) · [HANDOFF.md](skills/shen-voice-line-bypass/HANDOFF.md)
 
 **Install options for skills:** `--claude` (install to `~/.claude/skills`, read by Claude Code and OpenCode), `--project` (install to `./.opencode/skills`). Setup items forward their own options (e.g. `--yes`).
 

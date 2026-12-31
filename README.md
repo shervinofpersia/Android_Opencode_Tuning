@@ -42,6 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tu
 | [`terminux-charcoal-theme`](setups/terminux-charcoal-theme/) | **Setup** | تم زغالی/نارنجی Terminux برای TUI |
 | [`termunix-skin`](setups/termunix-skin/) | **Setup** | اسکین آزمایشی GUI اوپن‌کد |
 | [`opencode-watchdog`](setups/opencode-watchdog/) | **Setup** | واچ‌داگ عمومی بک‌اندهای محلی |
+| [`belendershen`](setups/belendershen/) | **Setup + Skill** | موتور مدل‌سازی سه‌بعدی Headless با Rust (بدون Blender)؛ ساخت مش، boolean، رندر و خروجی GLB/STL/STEP/3MF از داخل OpenCode |
 | [`provider-config-template`](strategies/provider-config-template.md) | **Strategy** | قالب امن کانفیگ پراوایدر/مدل با placeholder کلید |
 
 ---

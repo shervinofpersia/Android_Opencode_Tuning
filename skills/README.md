@@ -38,6 +38,7 @@ curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tu
 | [`iterative-retrieval`](iterative-retrieval/) | بازیابی تدریجی کانتکست برای ساب‌ایجنت‌ها (origin: ECC) |
 | [`kotlin-patterns`](kotlin-patterns/) | الگوهای ایدیوماتیک Kotlin (origin: ECC) |
 | [`muse-link`](muse-link/) | پل دوطرفه‌ی OpenCode و Muse روی ntfy |
+| [`belendershen`](belendershen/) | مدل‌سازی سه‌بعدی Headless با BelenderSHEN (Rust، بدون Blender)؛ ستاپ کامل در [`setups/belendershen`](../setups/belendershen/) |
 | [`skill-scout`](skill-scout/) | جستجوی اسکیل موجود پیش از ساخت اسکیل جدید |
 | [`team-work`](team-work/) | ارکستراسیون چندمدله: تقسیم، واگذاری موازی، تجمیع |
 | [`termufix-operator`](termufix-operator/) | اپراتور جلسه‌های نجات Termufix در Termux |

@@ -52,6 +52,7 @@ Items (full catalog: https://github.com/shervinofpersia/Android_Opencode_Tuning)
   terminux-charcoal-theme  setup: charcoal/orange TUI theme
   termunix-skin            setup: experimental GUI skin plugin
   opencode-watchdog        setup: generic local-backend watchdog
+  belendershen             setup + skill: headless Rust 3D modeling engine (no Blender) for OpenCode
 
 Skill options:
   --claude       install to ~/.claude/skills (Claude Code + OpenCode)

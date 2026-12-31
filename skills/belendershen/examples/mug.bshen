@@ -1,0 +1,15 @@
+units("mm")
+
+# hollow cylinder body with rounded rims
+body = cyl(40, 96, z0=0, segs=64)
+  | shell(4, open_top=true)
+  | bevel(bottom_rim, 2, 1)
+  | bevel(top_rim, 1, 1)
+
+# handle: swept tube along a bezier curve
+handle = tube(bezier([(38,0,82),(74,0,78),(85,0,46),(72,0,16),(38,0,13)], segs=32), r=9)
+
+mug = body
+  | add(handle)
+  | mat("ceramic", color=(0.86,0.30,0.26), metallic=0.05, roughness=0.45)
+  | smooth(35)

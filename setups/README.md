@@ -26,3 +26,4 @@ curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tu
 | [`terminux-charcoal-theme`](terminux-charcoal-theme/) | تم زغالی/نارنجی Terminux برای TUI اوپن‌کد |
 | [`termunix-skin`](termunix-skin/) | اسکین آزمایشی GUI اوپن‌کد (پلاگین) |
 | [`opencode-watchdog`](opencode-watchdog/) | واچ‌داگ عمومی زنده نگه داشتن بک‌اندهای محلی + استارت هنگام بالا آمدن سرور |
+| [`belendershen`](belendershen/) | بیلد و نصب موتور سه‌بعدی BelenderSHEN از سورس + اسکیل مدل‌سازی برای OpenCode |

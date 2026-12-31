@@ -7,6 +7,7 @@
 #   1. $BELENDERSHEN_SRC          existing source tree
 #   2. $HOME/dev/belendershen     default location
 #   3. $BELENDERSHEN_REPO         git URL to clone into $BELENDERSHEN_SRC
+#                                 (default: https://github.com/shervinofpersia/belendershen)
 #      (only used when the source tree is missing)
 #
 # Usage:
@@ -18,6 +19,7 @@
 # Env:
 #   BELENDERSHEN_SRC       source tree      (default: $HOME/dev/belendershen)
 #   BELENDERSHEN_REPO      git URL to clone when source is missing
+#                          (default: https://github.com/shervinofpersia/belendershen)
 #   BELENDERSHEN_BIN_DIR   binary install dir (default: $HOME/.local/bin)
 set -eu
 
@@ -84,7 +86,8 @@ case "$MODE" in
 esac
 
 if [ ! -f "$SRC/Cargo.toml" ]; then
-  if [ -n "${BELENDERSHEN_REPO:-}" ]; then
+  BELENDERSHEN_REPO="${BELENDERSHEN_REPO:-https://github.com/shervinofpersia/belendershen}"
+  if [ -n "$BELENDERSHEN_REPO" ]; then
     say "cloning $BELENDERSHEN_REPO -> $SRC"
     git clone "$BELENDERSHEN_REPO" "$SRC"
   else

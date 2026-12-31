@@ -16,9 +16,9 @@ headless servers — no Blender, no GPU, no Python.
 
 Install with the matching setup in this repository
 (`setups/belendershen/`), which builds the binary from source and installs
-this skill. The source tree defaults to `$HOME/dev/belendershen`
-(override with `BELENDERSHEN_SRC`, or set `BELENDERSHEN_REPO` to a git URL
-the setup may clone). Verify before modeling:
+this skill. The source is cloned by default from the public repository
+https://github.com/shervinofpersia/belendershen (override the local tree
+with `BELENDERSHEN_SRC`, or set `BELENDERSHEN_REPO` to another git URL). Verify before modeling:
 
 ```bash
 command -v belendershen && belendershen version

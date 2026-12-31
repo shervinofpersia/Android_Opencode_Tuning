@@ -8,13 +8,10 @@ GLB/STL/STEP/3MF بدهد.
 ## پیش‌نیاز
 
 - Rust ‏>= 1.82 — در Termux: ‏`pkg install rust`
-- سورس BelenderSHEN: پیش‌فرض `$HOME/dev/belendershen`؛ با
-  `BELENDERSHEN_SRC` مسیر دیگر، یا با `BELENDERSHEN_REPO` آدرس گیت برای
-  کلون خودکار وقتی سورس نیست.
-
-> توجه: در زمان بسته‌بندی این ستاپ، ریپوی عمومی سورس در دسترس نبود؛
-> پس آدرس گیت پیش‌فرضی داخل ستاپ نیست و سورس باید از مسیر محلی یا
-> `BELENDERSHEN_REPO` خودتان تأمین شود.
+- سورس BelenderSHEN: پیش‌فرض از ریپوی عمومی
+  https://github.com/shervinofpersia/belendershen کلون می‌شود؛ با
+  `BELENDERSHEN_SRC` مسیر محلی دیگر، یا با `BELENDERSHEN_REPO` آدرس گیت
+  دیگری برای کلون خودکار وقتی سورس نیست.
 
 ## نصب
 

@@ -1,0 +1,27 @@
+# services.conf — one local backend per line:
+#
+#   name | health-check | start-command
+#
+# name          short id, used for the per-service log file name
+#               (~/.config/opencode/logs/<name>.log). No spaces.
+# health-check  one of:
+#                 http://127.0.0.1:PORT/path   HTTP probe (curl, 5s)
+#                 tcp:HOST:PORT                TCP connect probe
+#                 PORT                         bare port = tcp:127.0.0.1:PORT
+#                 none                         no probe: start command runs on
+#                                              every watchdog pass, so it
+#                                              MUST be idempotent itself
+# start-command shell command that starts the service in the foreground
+#               (the watchdog detaches it with setsid and logs its output).
+#               It may contain '|' pipes. Use absolute paths or $HOME —
+#               cron runs with a minimal PATH and no shell profile.
+#
+# Lines starting with # and blank lines are ignored.
+# Copy this file to services.conf (install.sh does that for you) and
+# uncomment/adapt the examples below. Nothing runs until you do.
+#
+# --- examples (placeholders — replace with your own services) ---
+#
+# my-api    | http://127.0.0.1:8080/health | $HOME/bin/my-api-server --port 8080
+# my-proxy  | 1080                         | $HOME/bin/my-proxy --listen 127.0.0.1:1080
+# my-worker | tcp:127.0.0.1:9000           | cd $HOME/my-worker && ./run.sh

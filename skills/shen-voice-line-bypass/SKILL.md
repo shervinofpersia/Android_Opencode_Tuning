@@ -1,7 +1,7 @@
 ---
 name: shen-voice-line-bypass
 description: "☬Exclusive SHΞN™ made — SHΞN™ Voice Line Bypass. Bypasses the default OpenCode Android voice-call lane (GPT Live / xAI) and injects native Gemini 3.8 Live with active tool calling (delegate + end_voice_session). Installs a localhost Server Voice gateway, auto-deploys a private Cloudflare relay only when direct Google access is blocked, and works without any phone-control plugin. Use for Gemini Live voice, OpenCode Server Voice, voice line bypass, tool calling, or repairing the voice gateway. Source is English; converse with the user in Persian."
-version: 1.1.0
+version: 1.2.0
 brand: "SHΞN™"
 strategist: "SHΞЯVIN™"
 language: English
@@ -25,6 +25,8 @@ tags:
   - ☬Exclusive-SHΞN™-made
 ---
 
+> **v1.2.0 (live sync):** gateway/relay assets synced from the author's running `~/.config/opencode/voice-bridge/` (943-line gateway: echo guard, interrupt handling, optional Oh My Access direct tools via `OMA_BIN`, `GEMINI_MODEL`/`GEMINI_VOICE` env overrides). Your own Gemini API key comes from `GEMINI_API_KEY` env or a mode-600 `gemini.key` file you create — never commit or share it. Default model: `gemini-3.8-live`.
+
 <div align="center">
 
 # SHΞN™
@@ -32,7 +34,7 @@ tags:
 
 **Bypass the stock GPT Live / xAI voice lane in OpenCode Android and inject Gemini 3.8 Live with tool calling active.**
 
-**Strategist:** SHΞЯVIN™ · **Brand:** SHΞN™ · **Skill version:** 1.1.0
+**Strategist:** SHΞЯVIN™ · **Brand:** SHΞN™ · **Skill version:** 1.2.0
 
 **☬Exclusive SHΞN™ made**
 

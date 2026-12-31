@@ -22,3 +22,7 @@ curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tu
 |---|---|
 | [`keybank`](keybank/) | بانک کلید گردشی برای OpenCode (پروکسی محلی + CLI `shen-bank`) |
 | [`rtl-chat`](rtl-chat/) | قاعده‌ی نوشتار فارسی/انگلیسی در چت (نصب در `AGENTS.md`) + بسته‌ی راهنمای قابل اشتراک |
+| [`shen-vless`](shen-vless/) | ستاپ ورکر VLESS روی Cloudflare Workers |
+| [`terminux-charcoal-theme`](terminux-charcoal-theme/) | تم زغالی/نارنجی Terminux برای TUI اوپن‌کد |
+| [`termunix-skin`](termunix-skin/) | اسکین آزمایشی GUI اوپن‌کد (پلاگین) |
+| [`opencode-watchdog`](opencode-watchdog/) | واچ‌داگ عمومی زنده نگه داشتن بک‌اندهای محلی + استارت هنگام بالا آمدن سرور |

@@ -26,4 +26,4 @@
 
 ## استراتژی‌های فعلی
 
-_هنوز خالی — به‌زودی._
+| [`provider-config-template`](provider-config-template.md) | قالب امن کانفیگ پراوایدر/مدل OpenCode با placeholder محیطی برای کلیدها |

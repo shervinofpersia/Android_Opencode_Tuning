@@ -41,6 +41,17 @@ Items (full catalog: https://github.com/shervinofpersia/Android_Opencode_Tuning)
   shen-vless               setup + skill: one-token VLESS Worker on Cloudflare Workers (+ shen-autoconfig)
   shen-autoconfig          skill: "make config" — live network scan + adaptive VLESS config
   shen-voice-line-bypass   skill: ☬Exclusive SHΞN™ made — SHΞN™ Voice Line Bypass: Gemini 3.8 Live + tool calling for OpenCode Android
+  oh-my-access             skill: control your own Android phone via Oh My Access
+  muse-link                skill: two-way OpenCode <-> Muse bridge over ntfy
+  team-work                skill: multi-model subagent orchestration
+  termufix-operator        skill: operate Termufix rescue sessions
+  skill-scout              skill: find existing skills before creating new ones
+  agent-harness-construction / android-clean-architecture / coding-standards /
+  iterative-retrieval / kotlin-patterns   skills: engineering patterns (origin: ECC)
+  beatapi                  skill: social/web/media data via BeatAPI
+  terminux-charcoal-theme  setup: charcoal/orange TUI theme
+  termunix-skin            setup: experimental GUI skin plugin
+  opencode-watchdog        setup: generic local-backend watchdog
 
 Skill options:
   --claude       install to ~/.claude/skills (Claude Code + OpenCode)

@@ -32,6 +32,17 @@ curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tu
 | [`shen-vless`](setups/shen-vless/) | **Setup + Skill** | ورکر `VLESS-over-WebSocket` روی `Cloudflare Workers` با یک توکن؛ اسکیل دیپلوی + اسکیل «کانفیگ بساز» که دو کانفیگ دامنه‌محور (`SHΞN™-AUTO` و `SHΞN™-AUTO-ED`) تحویل می‌دهد |
 | [`shen-autoconfig`](skills/shen-autoconfig/) | **Skill** | اسکن زنده‌ی شبکه (`DNS`/`TCP`/`TLS`/`WebSocket`/پورت‌ها) و ساخت همان دو کانفیگ روی دامنه‌ی ورکر؛ بدون آی‌پی تمیز |
 | [`shen-voice-line-bypass`](skills/shen-voice-line-bypass/) | **Skill** | ☬Exclusive SHΞN™ made — **SHΞN™ Voice Line Bypass**؛ بایپس مسیر اصلی Voice Call اوپن‌کد از GPT Live و xAI و تزریق Gemini 3.8 Live همراه با Tool Calling فعال؛ سورس انگلیسی و مکاتبه فارسی |
+| [`oh-my-access`](skills/oh-my-access/) | **Skill** | کنترل گوشی اندروید خودتان از داخل OpenCode با Oh My Access |
+| [`muse-link`](skills/muse-link/) | **Skill** | پل دوطرفه‌ی OpenCode و Muse روی ntfy |
+| [`team-work`](skills/team-work/) | **Skill** | ارکستراسیون چندمدله‌ی ساب‌ایجنت‌ها |
+| [`termufix-operator`](skills/termufix-operator/) | **Skill** | اپراتور جلسه‌های نجات Termufix |
+| [`skill-scout`](skills/skill-scout/) | **Skill** | جستجوی اسکیل موجود پیش از ساخت جدید |
+| [`agent-harness-construction`](skills/agent-harness-construction/) · [`android-clean-architecture`](skills/android-clean-architecture/) · [`coding-standards`](skills/coding-standards/) · [`iterative-retrieval`](skills/iterative-retrieval/) · [`kotlin-patterns`](skills/kotlin-patterns/) | **Skill** | اسکیل‌های مهندسی (origin: ECC، با انتساب) |
+| [`beatapi`](skills/beatapi/) | **Skill** | داده‌ی اجتماعی/وب/رسانه با BeatAPI (منبع رسمی BeatAPI) |
+| [`terminux-charcoal-theme`](setups/terminux-charcoal-theme/) | **Setup** | تم زغالی/نارنجی Terminux برای TUI |
+| [`termunix-skin`](setups/termunix-skin/) | **Setup** | اسکین آزمایشی GUI اوپن‌کد |
+| [`opencode-watchdog`](setups/opencode-watchdog/) | **Setup** | واچ‌داگ عمومی بک‌اندهای محلی |
+| [`provider-config-template`](strategies/provider-config-template.md) | **Strategy** | قالب امن کانفیگ پراوایدر/مدل با placeholder کلید |
 
 ---
 

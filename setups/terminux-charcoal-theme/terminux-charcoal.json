@@ -1,0 +1,232 @@
+{
+    "$schema": "https://opencode.ai/theme.json",
+    "defs": {
+        "amber": "#ffb020",
+        "amberDeep": "#9a6200",
+        "charcoalBg": "#0d0d0f",
+        "charcoalBorder": "#26262b",
+        "charcoalBorderSubtle": "#1f1f23",
+        "charcoalElement": "#1c1c20",
+        "charcoalPanel": "#141417",
+        "grayInfo": "#8b8b95",
+        "grayInfoDeep": "#5c5c66",
+        "green": "#3ddc84",
+        "greenDeep": "#0f7a4d",
+        "ink": "#ececed",
+        "inkMuted": "#a1a1aa",
+        "orange": "#ff7a00",
+        "orangeDeep": "#c65300",
+        "orangeSoft": "#ffa64d",
+        "paperBg": "#f4f4f5",
+        "paperBorder": "#d4d4d8",
+        "paperBorderSubtle": "#e4e4e7",
+        "paperElement": "#e8e8ea",
+        "paperInk": "#17171a",
+        "paperInkMuted": "#5c5c66",
+        "paperPanel": "#ffffff",
+        "rose": "#ff4d6d",
+        "roseDeep": "#c81e3a"
+    },
+    "theme": {
+        "accent": {
+            "dark": "orangeSoft",
+            "light": "orange"
+        },
+        "background": {
+            "dark": "charcoalBg",
+            "light": "paperBg"
+        },
+        "backgroundElement": {
+            "dark": "charcoalElement",
+            "light": "paperElement"
+        },
+        "backgroundPanel": {
+            "dark": "charcoalPanel",
+            "light": "paperPanel"
+        },
+        "border": {
+            "dark": "charcoalBorder",
+            "light": "paperBorder"
+        },
+        "borderActive": {
+            "dark": "orange",
+            "light": "orangeDeep"
+        },
+        "borderSubtle": {
+            "dark": "charcoalBorderSubtle",
+            "light": "paperBorderSubtle"
+        },
+        "diffAdded": {
+            "dark": "green",
+            "light": "greenDeep"
+        },
+        "diffAddedBg": {
+            "dark": "charcoalPanel",
+            "light": "paperPanel"
+        },
+        "diffAddedLineNumberBg": {
+            "dark": "charcoalPanel",
+            "light": "paperPanel"
+        },
+        "diffContext": {
+            "dark": "inkMuted",
+            "light": "paperInkMuted"
+        },
+        "diffContextBg": {
+            "dark": "charcoalBg",
+            "light": "paperBg"
+        },
+        "diffHighlightAdded": {
+            "dark": "green",
+            "light": "greenDeep"
+        },
+        "diffHighlightRemoved": {
+            "dark": "rose",
+            "light": "roseDeep"
+        },
+        "diffHunkHeader": {
+            "dark": "orangeSoft",
+            "light": "orangeDeep"
+        },
+        "diffLineNumber": {
+            "dark": "grayInfo",
+            "light": "grayInfoDeep"
+        },
+        "diffRemoved": {
+            "dark": "rose",
+            "light": "roseDeep"
+        },
+        "diffRemovedBg": {
+            "dark": "charcoalPanel",
+            "light": "paperPanel"
+        },
+        "diffRemovedLineNumberBg": {
+            "dark": "charcoalPanel",
+            "light": "paperPanel"
+        },
+        "error": {
+            "dark": "rose",
+            "light": "roseDeep"
+        },
+        "info": {
+            "dark": "grayInfo",
+            "light": "grayInfoDeep"
+        },
+        "markdownBlockQuote": {
+            "dark": "inkMuted",
+            "light": "paperInkMuted"
+        },
+        "markdownCode": {
+            "dark": "green",
+            "light": "greenDeep"
+        },
+        "markdownCodeBlock": {
+            "dark": "ink",
+            "light": "paperInk"
+        },
+        "markdownEmph": {
+            "dark": "amber",
+            "light": "amberDeep"
+        },
+        "markdownHeading": {
+            "dark": "orangeSoft",
+            "light": "orangeDeep"
+        },
+        "markdownHorizontalRule": {
+            "dark": "charcoalBorder",
+            "light": "paperBorder"
+        },
+        "markdownImage": {
+            "dark": "orange",
+            "light": "orangeDeep"
+        },
+        "markdownImageText": {
+            "dark": "inkMuted",
+            "light": "paperInkMuted"
+        },
+        "markdownLink": {
+            "dark": "orange",
+            "light": "orangeDeep"
+        },
+        "markdownLinkText": {
+            "dark": "orangeSoft",
+            "light": "orangeDeep"
+        },
+        "markdownListEnumeration": {
+            "dark": "orangeSoft",
+            "light": "orangeDeep"
+        },
+        "markdownListItem": {
+            "dark": "orange",
+            "light": "orangeDeep"
+        },
+        "markdownStrong": {
+            "dark": "ink",
+            "light": "paperInk"
+        },
+        "markdownText": {
+            "dark": "ink",
+            "light": "paperInk"
+        },
+        "primary": {
+            "dark": "orange",
+            "light": "orangeDeep"
+        },
+        "secondary": {
+            "dark": "orangeSoft",
+            "light": "orange"
+        },
+        "success": {
+            "dark": "green",
+            "light": "greenDeep"
+        },
+        "syntaxComment": {
+            "dark": "grayInfo",
+            "light": "grayInfoDeep"
+        },
+        "syntaxFunction": {
+            "dark": "orangeSoft",
+            "light": "orangeDeep"
+        },
+        "syntaxKeyword": {
+            "dark": "orange",
+            "light": "orangeDeep"
+        },
+        "syntaxNumber": {
+            "dark": "amber",
+            "light": "amberDeep"
+        },
+        "syntaxOperator": {
+            "dark": "inkMuted",
+            "light": "paperInkMuted"
+        },
+        "syntaxPunctuation": {
+            "dark": "inkMuted",
+            "light": "paperInkMuted"
+        },
+        "syntaxString": {
+            "dark": "green",
+            "light": "greenDeep"
+        },
+        "syntaxType": {
+            "dark": "orangeSoft",
+            "light": "orangeDeep"
+        },
+        "syntaxVariable": {
+            "dark": "ink",
+            "light": "paperInk"
+        },
+        "text": {
+            "dark": "ink",
+            "light": "paperInk"
+        },
+        "textMuted": {
+            "dark": "inkMuted",
+            "light": "paperInkMuted"
+        },
+        "warning": {
+            "dark": "amber",
+            "light": "amberDeep"
+        }
+    }
+}

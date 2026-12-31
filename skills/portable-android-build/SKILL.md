@@ -1,7 +1,7 @@
 ---
 name: portable-android-build
-description: Complete operating manual for coding agents that build Android apps (Kotlin + Jetpack Compose) with no local SDK, push code through the GitHub REST API, and produce signed release APKs with GitHub Actions. Covers one-time signing-key setup in GitHub Secrets, update-safe key continuity, step-by-step user coordination, versioned GitHub Releases (universal / arm64-v8a / armeabi-v7a), README and release-note rules, and app design/performance standards. Use whenever the task is to create, change, build, or release an Android app through GitHub.
-version: 1.0.0
+description: Release-grade, Play Protect-clean operating manual for coding agents that build Android apps (Kotlin + Jetpack Compose) with no local SDK, push code through the GitHub REST API, and produce signed release APKs with GitHub Actions. Covers one-time signing-key setup in GitHub Secrets, update-safe key continuity, step-by-step user coordination, versioned GitHub Releases (universal / arm64-v8a / armeabi-v7a), README and release-note rules, and app design/performance standards. Use whenever the task is to create, change, build, or release an Android app through GitHub.
+version: 1.1.0
 brand: "SHΞN™"
 strategist: "SHΞЯVIN™"
 language: English
@@ -14,7 +14,7 @@ license: "Proprietary - © 2026 SHΞЯVIN™ / SHΞN™. All rights reserved."
 # SHΞN™
 ## Portable Android Build Skill
 
-**Strategist:** SHΞЯVIN™  ·  **Brand:** SHΞN™  ·  **Skill version:** 1.0.0
+**Strategist:** SHΞЯVIN™  ·  **Brand:** SHΞN™  ·  **Skill version:** 1.1.0
 
 *From an empty GitHub repo to a signed, update-safe, beautifully released Android app - without ever touching Android Studio.*
 
@@ -42,7 +42,7 @@ You are an agent that writes Android code **without a local Android SDK** and sh
 **If you remember nothing else, remember these 12 laws:**
 
 1. **ONE signing key per app, forever.** Create it once in Phase B, store it in GitHub Secrets, reuse it for every later version. Never regenerate it. Never overwrite it. Never commit it.
-2. **Never build or publish a debug APK.** Release builds only (`assembleRelease`).
+2. **Never build or publish a debug APK.** Release builds only (`assembleRelease`), non-debuggable, non-testOnly, signed v2+v3 with the one permanent key, zipalign- and apksigner-verified in CI (§7.8).
 3. **Never build a release without the user's permission.** Code changes ≠ release. The user decides when a release happens.
 4. **Ask before you change.** Propose a short change batch, get a yes, then implement.
 5. **Version only goes up.** Tag `vMAJOR.MINOR.PATCH` = `VERSION_NAME` in `gradle.properties`. Never reuse or move a tag.
@@ -325,11 +325,19 @@ android {
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
             }
+            // Release-grade signature (Play Protect hygiene, §7.8): modern schemes only.
+            // v1 (JAR signing) is legacy and off for minSdk >= 24; v4 needs a sidecar
+            // .idsig file and is for store incremental installs, not sideloaded APKs.
+            enableV1Signing = false
+            enableV2Signing = true
+            enableV3Signing = true
+            enableV4Signing = false
         }
     }
 
     buildTypes {
         release {
+            isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -364,9 +372,11 @@ android {
         }
     }
 
-    // Remove Google's dependency-metadata blob: smaller APK, nothing extra to leak.
+    // Keep Google's dependency-metadata blob in the APK: it is signed provenance
+    // that scanners (incl. Play Protect) can read. Removing it saves ~1 KB and
+    // only makes a sideloaded APK look more opaque.
     dependenciesInfo {
-        includeInApk = false
+        includeInApk = true
         includeInBundle = false
     }
 
@@ -410,8 +420,10 @@ Notes: no `@Preview`/`ui-tooling` (those are debug-only); no `testImplementation
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Declare ONLY permissions the code really uses. Remove this line if the app is fully offline. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Declare ONLY permissions the code really uses. INTERNET is opt-in:
+         uncomment ONLY if the app really talks to the network. Every unneeded
+         permission is install friction and Play Protect scrutiny. -->
+    <!-- <uses-permission android:name="android.permission.INTERNET" /> -->
 
     <application
         android:allowBackup="false"
@@ -634,7 +646,7 @@ signing-backup/
 | Android Gradle Plugin | 8.7.3 | needs Gradle ≥ 8.9 |
 | Kotlin | 2.0.21 | Compose compiler is the `kotlin-compose` **plugin** (no `composeOptions`) |
 | Compose BOM | 2024.12.01 | never pin individual Compose versions |
-| compileSdk / targetSdk | 35 | |
+| compileSdk / targetSdk | 35 (floor) | Use the highest stable SDK your verified AGP supports; never ship a stale targetSdk to dodge behaviour changes (§6.4) |
 | minSdk | 26 (default) | 24 if asked |
 
 ### 6.2 When you may go newer
@@ -654,6 +666,17 @@ Verification sources (if the network allows):
 **Forbidden unless the user explicitly demands it:** `kapt`, Kotlin synthetics, `jcenter()`, the old Support Library, `AsyncTask`, RxJava, Java-only legacy Views / XML layouts for new screens, LiveData (use `StateFlow`), reflective Gson models without keep rules, Firebase, Google Play Services / GMS-only APIs (APK must work on devices without Google services: Huawei, custom ROMs, restricted regions), analytics/ads SDKs, any library whose last release is > 2 years old.
 
 **Rule of thumb:** every dependency adds size, R8 risk and a CI failure surface. If 20 lines of Kotlin replace a library, write the 20 lines.
+
+### 6.4 targetSdk policy (Play Protect hygiene)
+A stale `targetSdk` is an avoidable install-warning trigger and, past Google's
+annual deadline, a hard block for store distribution. At bootstrap, check the
+current Android target requirement and set `compileSdk`/`targetSdk` to the
+highest **stable** API your verified AGP/Gradle/Kotlin combination supports
+(the SHΞN reference release ships targetSdk 37 / minSdk 30). Bump targetSdk
+deliberately at least once a year: read the platform behaviour changes first
+(§10.5), then let the `verify.yml` dry run prove the build. Never lower
+targetSdk, and never set `android:debuggable`/`android:testOnly` in the
+manifest — CI asserts both are absent/false on every APK (§7.8).
 
 ---
 
@@ -694,6 +717,10 @@ printf 'alias=%s\nstore_password=%s\nkey_password=%s\nsha256=%s\n' "$ALIAS" "$PW
 chmod 600 release.jks CREDENTIALS.txt release.jks.b64
 ```
 Hard rules:
+- **Real certificate identity.** Replace every `<...>` in the `-dname` with the
+  actual app/owner/brand and a real 2-letter country code. A placeholder or
+  joke identity (`CN=Test`, `O=Unknown`, `C=XX`) is baked into every future
+  release and reads as an anonymous throwaway signer to Play Protect.
 - **Key password = store password** (PKCS12 keystores ignore a different key password and Gradle then fails with "Cannot recover key").
 - Passwords are letters+digits only (no shell/YAML-hostile characters).
 - Validity 36500 days (≈100 years). Never use a short validity.
@@ -743,6 +770,33 @@ Use **that** keystore. Do §7.3 with it, compute its fingerprint, keep the exist
 | Database / settings format changed | §10.5 data-compatibility rules |
 | R8 renames a stored class | keep rules for any class persisted by name (§10.3) |
 | `FileProvider`/`ContentProvider` authorities changed | always `${applicationId}.provider` |
+
+### 7.8 Play Protect hygiene — the release-grade checklist
+
+Play Protect warnings on sideloaded APKs are mostly earned by avoidable
+build choices. The SHΞN reference pipeline installs clean because every item
+below holds; keep them all, every release:
+
+| Trigger | Rule in this skill |
+|---|---|
+| Debug signing / debug build type | `assembleRelease` only; `isDebuggable = false`; CI asserts no `debuggable`/`testOnly` in the merged manifest |
+| Fresh or per-run keystore | One permanent key (§7.1–7.3); CI fingerprint assert on every APK; same key forever so certificate reputation can build |
+| Legacy v1-only signature | `enableV1Signing=false`, `enableV2Signing=true`, `enableV3Signing=true`, `enableV4Signing=false`; CI parses `apksigner verify --verbose` and fails unless v2+v3 are `true` and v1 is `false` |
+| Misaligned APK / re-zipped after signing | Gradle zipaligns **before** signing; never unzip, re-zip, or re-sign a built APK. CI runs `zipalign -c` (with `-P 16` 16 KB page alignment when native libs are present) |
+| Stale targetSdk | §6.4: highest stable target your verified toolchain supports |
+| Changing `applicationId` / versionCode going backwards | `APP_ID` CI guard; versionCode derived from `VERSION_NAME`, tag must increase (§9) |
+| Cleartext traffic | `android:usesCleartextTraffic="false"` in the manifest template; never flip it on to make an API work — use HTTPS |
+| Permission sprawl | Manifest template declares **no** permissions by default (INTERNET is opt-in); add only what the code uses, and explain each in the README |
+| Opaque provenance | Dependency metadata kept in the APK (§5.6); `SHA256SUMS.txt` + signer fingerprint published with every release (§9.3) |
+| Docs commits triggering builds | `verify.yml` `paths-ignore` covers `**.md`, `docs/**`, `LICENSE`, release notes; releases happen only from a version tag |
+
+**Honest limit:** no workflow can guarantee zero Play Protect warnings. A
+brand-new signing certificate with few installs, and sideloading itself, can
+still draw an "unknown developer / scan anyway" prompt until the same
+certificate accumulates installs and history. That is exactly why the key
+must never change. Never tell users to disable Play Protect; tell them to
+download only from the project's GitHub Release, check `SHA256SUMS.txt`, and
+confirm the signer fingerprint matches the one published in the release notes.
 
 ---
 
@@ -831,7 +885,7 @@ Ready to release? I suggest v1.3.0 (new features: A, B; fixes: C). Files: univer
 | Tag | `vMAJOR.MINOR.PATCH` |
 | Title | `<App Title> v<x.y.z>` |
 | Files | `<AppName>-v<x.y.z>-universal.apk` always. If the universal APK is **> 25 MB and contains native libraries (`.so`)** also `…-arm64-v8a.apk` and `…-armeabi-v7a.apk` (so three downloads). Apps with no native code always get the single universal APK — ABI splits would give identical files. |
-| Checksums | `SHA256SUMS.txt` |
+| Checksums | `SHA256SUMS.txt`, plus the signer certificate SHA-256 fingerprint printed in the notes so users can verify the APK is really yours |
 | Notes | your `.github/release-notes/v<x.y.z>.md` + an auto-generated "Which file do I download?" table |
 | Not published | debug builds, AAB, unsigned APKs, mapping files (kept as a private workflow artifact for 90 days) |
 
@@ -909,6 +963,7 @@ If the app has native libraries and targets Android 15+ devices, keep AGP ≥ 8.
 | `SDK location not found` | someone created `local.properties` | delete it; CI doesn't need it |
 | `Task 'assembleRelease' not found` | wrong module/typo in settings | ensure `include(":app")` |
 | workflow doesn't start | YAML invalid / token lacks `workflow` scope / tag pattern mismatch | validate YAML, check scope, tag must be `vX.Y.Z` |
+| Play Protect warns / blocks install | debug or fresh key, v1-only signature, debuggable/testOnly, stale targetSdk, or a brand-new certificate | check §7.8 item by item; fix the build, never tell users to disable Play Protect; a new certificate needs installs/history with the **same** key |
 | `gh release` permission error | Actions default permissions | `release.yml` declares `contents: write`; also enable *Settings → Actions → General → Workflow permissions → Read and write* |
 
 ---
@@ -1056,7 +1111,12 @@ Screenshots: only include real ones the user provided. Otherwise omit the sectio
    - `…-arm64-v8a.apk` – most modern phones; `…-armeabi-v7a.apk` – older 32-bit phones *(only when those files are published)*
 2. Allow "Install unknown apps" for your browser/file manager when Android asks.
 3. Open the APK and install. Updating later: install the newer APK over the old one – your data is kept.
-Optional: verify the file with `SHA256SUMS.txt`.
+Optional but recommended: verify the download against `SHA256SUMS.txt` in the release.
+If Play Protect shows an "unknown developer" prompt on a first install, that is
+normal for apps distributed outside Google Play; do not disable Play Protect.
+Instead confirm you downloaded from this project's GitHub Release and that the
+checksum matches. Every release is signed with the same key (fingerprint in the
+release notes), so updates install over the previous version.
 
 ## Requirements & permissions
 - Android <version>+ (API <minSdk>)
@@ -1138,7 +1198,7 @@ python3 $T secrets $R                       # names only; run every session
 
 ## 17. Absolute prohibitions (print this in your head)
 
-✖ generating a second keystore · ✖ committing/logging a keystore, password, or token · ✖ debug APKs · ✖ releasing without the user's OK · ✖ changing `applicationId` · ✖ retagging/deleting published tags · ✖ weakening CI guards · ✖ inventing library versions or APIs · ✖ unverified README claims · ✖ giant unreviewed rewrites · ✖ endless fix loops (stop after 5 identical failures and ask) · ✖ GMS-only or tracking SDKs without being asked.
+✖ generating a second keystore · ✖ committing/logging a keystore, password, or token · ✖ debug APKs · ✖ releasing without the user's OK · ✖ changing `applicationId` · ✖ retagging/deleting published tags · ✖ weakening CI guards · ✖ re-zipping/re-signing a built APK · ✖ telling users to disable Play Protect · ✖ inventing library versions or APIs · ✖ unverified README claims · ✖ giant unreviewed rewrites · ✖ endless fix loops (stop after 5 identical failures and ask) · ✖ GMS-only or tracking SDKs without being asked.
 
 ---
 
@@ -1486,7 +1546,7 @@ name: Verify
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", ".github/release-notes/**"]
+    paths-ignore: ["**.md", "docs/**", "LICENSE", ".github/release-notes/**"]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -1557,6 +1617,22 @@ jobs:
             [ "$got" = "$want" ] || { echo "::error::Wrong signing key on $apk"; exit 1; }
             pkg="$("$BT/aapt2" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
             [ "$pkg" = "$EXPECTED_APP_ID" ] || { echo "::error::applicationId '$pkg' != '$EXPECTED_APP_ID'"; exit 1; }
+            # Play Protect hygiene gates (§7.8): modern signature schemes,
+            # alignment, current targetSdk, never debuggable/testOnly.
+            "$BT/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apksigner.txt"
+            grep -q "Verified using v1 scheme (JAR signing): false" "$RUNNER_TEMP/apksigner.txt" || { echo "::error::$apk still uses legacy v1 signing"; exit 1; }
+            grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" "$RUNNER_TEMP/apksigner.txt" || { echo "::error::$apk missing v2 signature"; exit 1; }
+            grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" "$RUNNER_TEMP/apksigner.txt" || { echo "::error::$apk missing v3 signature"; exit 1; }
+            if unzip -l "$apk" | grep -q 'lib/.*\.so$'; then
+              "$BT/zipalign" -c -P 16 -v 4 "$apk" > /dev/null || { echo "::error::$apk is not 16 KB page-aligned"; exit 1; }
+            else
+              "$BT/zipalign" -c -v 4 "$apk" > /dev/null || { echo "::error::$apk is not zipaligned"; exit 1; }
+            fi
+            target="$("$BT/aapt2" dump badging "$apk" | sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p")"
+            [ -n "$target" ] && [ "$target" -ge 35 ] || { echo "::error::$apk targetSdk '$target' is stale (floor 35, see §6.4)"; exit 1; }
+            if "$BT/aapt2" dump xmltree "$apk" --file AndroidManifest.xml | grep -E 'android:(debuggable|testOnly).*0xffffffff' > /dev/null; then
+              echo "::error::$apk is debuggable/testOnly - never ship that"; exit 1
+            fi
             echo "OK  $(basename "$apk")  $(du -h "$apk" | cut -f1)"
           done
 
@@ -1619,6 +1695,10 @@ jobs:
           if [ -n "$PREV" ] && [ "$(printf '%s\n%s\n' "$PREV" "$TAG" | sort -V | tail -1)" != "$TAG" ]; then
             echo "::error::Version must increase: previous release is $PREV, new tag is $TAG"; exit 1
           fi
+          code_of() { echo "$1" | sed 's/^v//' | awk -F. '{print $1*10000 + $2*100 + $3}'; }
+          if [ -n "$PREV" ] && [ "$(code_of "$TAG")" -le "$(code_of "$PREV")" ]; then
+            echo "::error::versionCode must increase: $PREV -> $TAG does not"; exit 1
+          fi
           echo "Releasing $TAG (previous: ${PREV:-none})"
 
       - name: Decode signing keystore
@@ -1669,12 +1749,30 @@ jobs:
             [ "$got" = "$want" ] || { echo "::error::$apk is signed with an UNEXPECTED key ($got). Updates would break. Aborting."; exit 1; }
             pkg="$("$BT/aapt2" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
             [ "$pkg" = "$EXPECTED_APP_ID" ] || { echo "::error::applicationId is '$pkg' but must stay '$EXPECTED_APP_ID'"; exit 1; }
+            # Play Protect hygiene gates (§7.8): modern signature schemes,
+            # alignment, current targetSdk, never debuggable/testOnly.
+            "$BT/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apksigner.txt"
+            grep -q "Verified using v1 scheme (JAR signing): false" "$RUNNER_TEMP/apksigner.txt" || { echo "::error::$apk still uses legacy v1 signing"; exit 1; }
+            grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" "$RUNNER_TEMP/apksigner.txt" || { echo "::error::$apk missing v2 signature"; exit 1; }
+            grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" "$RUNNER_TEMP/apksigner.txt" || { echo "::error::$apk missing v3 signature"; exit 1; }
+            if unzip -l "$apk" | grep -q 'lib/.*\.so$'; then
+              "$BT/zipalign" -c -P 16 -v 4 "$apk" > /dev/null || { echo "::error::$apk is not 16 KB page-aligned"; exit 1; }
+            else
+              "$BT/zipalign" -c -v 4 "$apk" > /dev/null || { echo "::error::$apk is not zipaligned"; exit 1; }
+            fi
+            target="$("$BT/aapt2" dump badging "$apk" | sed -n "s/^targetSdkVersion:'\([0-9]*\)'.*/\1/p")"
+            [ -n "$target" ] && [ "$target" -ge 35 ] || { echo "::error::$apk targetSdk '$target' is stale (floor 35, see §6.4)"; exit 1; }
+            if "$BT/aapt2" dump xmltree "$apk" --file AndroidManifest.xml | grep -E 'android:(debuggable|testOnly).*0xffffffff' > /dev/null; then
+              echo "::error::$apk is debuggable/testOnly - never ship that"; exit 1
+            fi
             count=$((count+1))
           done
           [ "$count" -gt 0 ] || { echo "::error::No APK found"; exit 1; }
           echo "Signature and applicationId verified on $count APK(s)."
 
       - name: Prepare release assets
+        env:
+          EXPECTED_SHA256: ${{ vars.SIGNING_CERT_SHA256 }}
         run: |
           set -euo pipefail
           SRC=app/build/outputs/apk/release
@@ -1716,6 +1814,8 @@ jobs:
             done
             echo
             echo "Verify downloads with \`SHA256SUMS.txt\`."
+            echo
+            echo "Signer certificate SHA-256: \`${EXPECTED_SHA256}\` (same key every release; updates install over the previous version)."
           } > "$RUNNER_TEMP/notes.md"
           ls -lh "$OUT"
 
@@ -1751,7 +1851,7 @@ jobs:
 
 <div align="center">
 
-**SHΞN™ · Portable Android Build Skill · v1.0.0**
+**SHΞN™ · Portable Android Build Skill · v1.1.0**
 Strategist: SHΞЯVIN™ · © 2026 SHΞЯVIN™ — SHΞN™. All rights reserved.
 
 ☬Exclusive SHΞN™ made

@@ -30,3 +30,14 @@ curl -fsSL https://raw.githubusercontent.com/shervinofpersia/Android_Opencode_Tu
 | [`shen-vless`](shen-vless/) | دیپلوی یک‌توکنه‌ی ورکر `VLESS` روی `Cloudflare Workers` (ستاپ کامل در [`setups/shen-vless`](../setups/shen-vless/)) |
 | [`shen-autoconfig`](shen-autoconfig/) | «کانفیگ بساز»: اسکن زنده‌ی شبکه + ساخت کانفیگ متناسب با وضعیت فعلی |
 | [`shen-voice-line-bypass`](shen-voice-line-bypass/) | ☬Exclusive SHΞN™ made — SHΞN™ Voice Line Bypass: injects Gemini 3.8 Live with tool calling into OpenCode Android; bypasses GPT Live / xAI lane; English source, Persian replies |
+| [`oh-my-access`](oh-my-access/) | کنترل گوشی اندروید خودتان با Oh My Access (دسترسی‌پذیری + API محلی) |
+| [`agent-harness-construction`](agent-harness-construction/) | طراحی فضای عمل و ابزارهای ایجنت (origin: ECC) |
+| [`android-clean-architecture`](android-clean-architecture/) | معماری تمیز اندروید/KMP (origin: ECC) |
+| [`beatapi`](beatapi/) | داده‌ی اجتماعی/وب/رسانه با BeatAPI (منبع: BeatAPI) |
+| [`coding-standards`](coding-standards/) | استانداردهای پایه‌ی کدنویسی (origin: ECC) |
+| [`iterative-retrieval`](iterative-retrieval/) | بازیابی تدریجی کانتکست برای ساب‌ایجنت‌ها (origin: ECC) |
+| [`kotlin-patterns`](kotlin-patterns/) | الگوهای ایدیوماتیک Kotlin (origin: ECC) |
+| [`muse-link`](muse-link/) | پل دوطرفه‌ی OpenCode و Muse روی ntfy |
+| [`skill-scout`](skill-scout/) | جستجوی اسکیل موجود پیش از ساخت اسکیل جدید |
+| [`team-work`](team-work/) | ارکستراسیون چندمدله: تقسیم، واگذاری موازی، تجمیع |
+| [`termufix-operator`](termufix-operator/) | اپراتور جلسه‌های نجات Termufix در Termux |

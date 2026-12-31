@@ -1,3 +1,5 @@
+<img src="assets/banner.png" alt="☬ SHΞN™ Android OpenCode Tuning" width="100%">
+
 <div align="center">
 
 # SHΞN™ · Android OpenCode Tuning
@@ -225,3 +227,5 @@ Strategist: SHΞЯVIN™ · © 2026 SHΞЯVIN™ — SHΞN™. All rights reserv
 ☬Exclusive SHΞN™ made
 
 </div>
+
+<sub>OpenCode logo © its owners (MIT). Community tuning pack — not affiliated with the OpenCode team.</sub>
